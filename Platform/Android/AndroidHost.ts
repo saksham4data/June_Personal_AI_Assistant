@@ -3,9 +3,11 @@ import {
     AndroidEventBridge,
     AndroidEventBridgeCallbacks,
 } from "./AndroidEventBridge.js";
+import { AndroidTTSProvider, AndroidTTSProviderCallbacks } from "./AndroidTTSProvider.js";
 
 export interface AndroidHostOptions extends AndroidEventBridgeCallbacks {
     dataDir?: string;
+    tts?: AndroidTTSProviderCallbacks;
 }
 
 export interface AndroidHost {
@@ -17,8 +19,10 @@ export interface AndroidHost {
 }
 
 export function createAndroidHost(options: AndroidHostOptions): AndroidHost {
+    const ttsProvider = options.tts ? new AndroidTTSProvider(options.tts) : undefined;
     const runtime = createJuneRuntime({
         dataDir: options.dataDir,
+        ttsProvider,
     });
     const bridge = new AndroidEventBridge(runtime, options);
 
