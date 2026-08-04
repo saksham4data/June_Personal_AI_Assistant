@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+
+# TypeScript / Node build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+*.js.map
+*.d.ts.map
+
+# Runtime data
+Data/
+DataTest/
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# IDE / editor
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.old
+
+# Legacy phase artifacts
+testPhase*.ts
+testPhase*.js
+testPhase*.d.ts
+testPhase*.js.map
+testPhase*.d.ts.map

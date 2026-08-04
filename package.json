@@ -1,0 +1,21 @@
+{
+  "name": "june",
+  "version": "1.0.0",
+  "description": "June — Personal AI Operating Companion",
+  "main": "dist/Core/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/Core/index.js",
+    "test": "npm run build && node dist/Tests/integration.test.js && node dist/Tests/androidHost.test.js",
+    "clean": "rimraf dist"
+  },
+  "keywords": ["ai", "assistant", "voice", "companion"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "rimraf": "^6.0.1",
+    "typescript": "^7.0.2"
+  }
+}
