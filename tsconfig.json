@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./dist",
+
+    "module": "nodenext",
+    "target": "esnext",
+    "types": ["node"],
+
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+
+    "noUncheckedIndexedAccess": true,
+
+    "strict": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  "include": [
+    "Core/**/*.ts",
+    "Shared/**/*.ts",
+    "Plugins/**/*.ts",
+    "Platform/**/*.ts",
+    "Tests/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "testPhase*.ts"
+  ]
+}
