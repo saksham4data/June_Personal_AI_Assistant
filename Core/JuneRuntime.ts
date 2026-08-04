@@ -9,6 +9,8 @@ import { PersistentMemory } from "./Memory/PersistentMemory.js";
 import { Planner } from "./Planner/Planner.js";
 import { PluginManager } from "./PluginManager/PluginManager.js";
 import { PreferenceSystem } from "./Preferences/PreferenceSystem.js";
+import { AudioSessionManager } from "./Speech/AudioSessionManager.js";
+import { TextToSpeech } from "./Speech/TextToSpeech.js";
 import { TaskManager } from "./TaskManager/TaskManager.js";
 import { AppsPlugin } from "../Plugins/Apps/AppsPlugin.js";
 import { MediaPlugin } from "../Plugins/Media/MediaPlugin.js";
@@ -17,11 +19,13 @@ import { VisionPlugin } from "../Plugins/Vision/VisionPlugin.js";
 import { SystemEventTypes } from "../Shared/Constants/EventTypes.js";
 import { IEventBus } from "../Shared/Interfaces/IEventBus.js";
 import { IPlugin } from "../Shared/Interfaces/IPlugin.js";
+import { ITTSProvider } from "../Shared/Interfaces/ISpeechProviders.js";
 import { SpeakResponseEvent, UserInputReceivedEvent } from "../Shared/Models/Events/SystemEvents.js";
 
 export interface JuneRuntimeOptions {
     dataDir?: string;
     plugins?: IPlugin[];
+    ttsProvider?: ITTSProvider;
     onSpeakResponse?: (text: string) => void;
 }
 
@@ -38,6 +42,8 @@ export interface JuneRuntime {
     preferenceSystem: PreferenceSystem;
     pluginManager: PluginManager;
     planner: Planner;
+    audioSessionManager?: AudioSessionManager;
+    textToSpeech?: TextToSpeech;
     publishUserInput(text: string, source?: string): void;
     shutdown(): Promise<void>;
 }
@@ -62,6 +68,10 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
     const planner = new Planner(eventBus, pluginManager, (plan) => {
         taskManager.executePlan(plan);
     });
+    const audioSessionManager = options.ttsProvider ? new AudioSessionManager(eventBus) : undefined;
+    const textToSpeech = options.ttsProvider && audioSessionManager
+        ? new TextToSpeech(eventBus, options.ttsProvider, audioSessionManager)
+        : undefined;
 
     const plugins = options.plugins ?? [
         new AppsPlugin(),
@@ -94,10 +104,15 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         preferenceSystem,
         pluginManager,
         planner,
+        audioSessionManager,
+        textToSpeech,
         publishUserInput(text: string, source: string = "unknown"): void {
             eventBus.publish(new UserInputReceivedEvent({ text, source }));
         },
         async shutdown(): Promise<void> {
+            if (options.ttsProvider) {
+                await options.ttsProvider.stop();
+            }
             await eventBus.shutdown();
             await persistentMemory.shutdown();
         },
