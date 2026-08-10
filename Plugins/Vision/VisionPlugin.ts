@@ -7,7 +7,17 @@ export class VisionPlugin implements IPlugin {
 
     public getIntents(): IBaseIntent[] {
         return [
-            { name: "DescribeScreenIntent", confidence: 1.0, parameters: {} }
+            { 
+                name: "DescribeScreenIntent", 
+                confidence: 1.0, 
+                parameters: {},
+                match: (normalizedText: string) => {
+                    if (normalizedText.includes("describe screen") || normalizedText === "describescreenintent" || normalizedText.includes("what's on my screen") || normalizedText.includes("what is on my screen")) {
+                        return { matched: true };
+                    }
+                    return { matched: false };
+                }
+            }
         ];
     }
 

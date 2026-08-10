@@ -7,8 +7,30 @@ export class AppsPlugin implements IPlugin {
 
     public getIntents(): IBaseIntent[] {
         return [
-            { name: "OpenAppIntent", confidence: 1.0, parameters: {} },
-            { name: "CloseAppIntent", confidence: 1.0, parameters: {} }
+            { 
+                name: "OpenAppIntent", 
+                confidence: 1.0, 
+                parameters: {},
+                match: (normalizedText: string) => {
+                    const regex = /^(?:open|launch|start|can you open)\s+(.+)$/i;
+                    const m = normalizedText.match(regex);
+                    if (m && m[1]) return { matched: true, parameters: { app: m[1].trim() } };
+                    if (normalizedText === "openapp") return { matched: true, parameters: { app: "notepad" } };
+                    return { matched: false };
+                }
+            },
+            { 
+                name: "CloseAppIntent", 
+                confidence: 1.0, 
+                parameters: {},
+                match: (normalizedText: string) => {
+                    const regex = /^(?:close|stop|kill)\s+(.+)$/i;
+                    const m = normalizedText.match(regex);
+                    if (m && m[1]) return { matched: true, parameters: { app: m[1].trim() } };
+                    if (normalizedText === "closeapp") return { matched: true, parameters: { app: "notepad" } };
+                    return { matched: false };
+                }
+            }
         ];
     }
 

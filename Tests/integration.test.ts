@@ -75,10 +75,18 @@ pluginManager.registerPlugin(new MediaPlugin());
 pluginManager.registerPlugin(new TimePlugin());
 pluginManager.registerPlugin(new VisionPlugin());
 
-// ── Mock Platform Adapter ────────────────────────────────────────────
+// ── Mock Platform Adapter & Trackers ─────────────────────────────────
 const osActionsReceived: string[] = [];
 const spokenTexts: string[] = [];
+const recognizedIntents: { intentName: string, parameters: any }[] = [];
 let errorsCaught = 0;
+
+eventBus.subscribe(SystemEventTypes.IntentRecognized, (event: any) => {
+    recognizedIntents.push({
+        intentName: event.payload.intentName,
+        parameters: event.payload.parameters
+    });
+});
 
 eventBus.subscribe(SystemEventTypes.ActionRequested, (event: any) => {
     osActionsReceived.push(event.payload.actionName);
@@ -136,6 +144,17 @@ setTimeout(() => {
     assert(eventBus.getSubscriptionCount() > 0, "EventBus has active subscriptions");
 }, 350);
 
+// ── Test 6: Natural Language Intent Recognition ──────────────────────
+setTimeout(() => {
+    console.log("\n── Test 6: NLP Intent Recognition ──");
+    eventBus.publish(new UserInputReceivedEvent({ text: "open spotify", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "launch chrome", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "start youtube", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "what time is it", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "hello", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "gibberish command", source: "test" }));
+}, 400);
+
 // ── Final Assertions ─────────────────────────────────────────────────
 setTimeout(() => {
     console.log("\n── Final Assertions ──");
@@ -144,6 +163,25 @@ setTimeout(() => {
     assert(!osActionsReceived.includes("SpeakAction"), "SpeakAction was NOT sent to Platform Adapter (handled internally)");
     assert(spokenTexts.some(t => t.includes("current time")), "TimePlugin response was spoken via TTS pipeline");
     assert(errorsCaught === 0, "No unexpected errors in the pipeline");
+
+    // Check NLP intents
+    const openSpotify = recognizedIntents.find(i => i.intentName === "OpenAppIntent" && i.parameters.app === "spotify");
+    assert(!!openSpotify, "Recognized 'open spotify' as OpenAppIntent with app='spotify'");
+
+    const launchChrome = recognizedIntents.find(i => i.intentName === "OpenAppIntent" && i.parameters.app === "chrome");
+    assert(!!launchChrome, "Recognized 'launch chrome' as OpenAppIntent with app='chrome'");
+
+    const startYoutube = recognizedIntents.find(i => i.intentName === "OpenAppIntent" && i.parameters.app === "youtube");
+    assert(!!startYoutube, "Recognized 'start youtube' as OpenAppIntent with app='youtube'");
+
+    const timeIntents = recognizedIntents.filter(i => i.intentName === "GetTimeIntent");
+    assert(timeIntents.length >= 2, "Recognized 'what time is it' as GetTimeIntent");
+
+    const greetingIntent = recognizedIntents.find(i => i.intentName === "GreetingIntent");
+    assert(!!greetingIntent, "Recognized 'hello' as GreetingIntent");
+
+    const unknownIntent = recognizedIntents.find(i => i.intentName === "UnknownIntent");
+    assert(!!unknownIntent, "Recognized 'gibberish command' as UnknownIntent");
 
     console.log(`\n╔════════════════════════════════════════════════╗`);
     console.log(`║  Results: ${passed} passed, ${failed} failed${" ".repeat(Math.max(0, 24 - String(passed).length - String(failed).length))}║`);
