@@ -13,7 +13,17 @@ export class TimePlugin implements IPlugin {
 
     public getIntents(): IBaseIntent[] {
         return [
-            { name: "GetTimeIntent", confidence: 1.0, parameters: {} }
+            { 
+                name: "GetTimeIntent", 
+                confidence: 1.0, 
+                parameters: {},
+                match: (normalizedText: string) => {
+                    if (normalizedText.includes("time") || normalizedText === "gettime") {
+                        return { matched: true, parameters: {} };
+                    }
+                    return { matched: false };
+                }
+            }
         ];
     }
 
