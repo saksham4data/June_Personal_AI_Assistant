@@ -8,7 +8,7 @@ export class GreetingIntent implements IBaseIntent {
     ) {}
 
     public match(normalizedText: string): { matched: boolean; parameters?: Record<string, any> } {
-        if (normalizedText.includes("hello") || normalizedText.includes("hi") || normalizedText.includes("hey")) {
+        if (/\b(?:hello|hi|hey)\b/i.test(normalizedText)) {
             return { matched: true };
         }
         return { matched: false };
