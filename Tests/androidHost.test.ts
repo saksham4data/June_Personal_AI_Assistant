@@ -17,11 +17,21 @@ function assert(condition: boolean, testName: string): void {
 console.log("\nAndroid Host Bridge Test\n");
 
 const outboundEvents: AndroidOutboundEvent[] = [];
+let handlerInvokedWith: { parameters: Record<string, any>; taskId: string } | null = null;
+
 const host = createAndroidHost({
     dataDir: "DataTest",
+    autoFailUnregisteredActions: true,
     onEvent(event) {
         outboundEvents.push(event);
     },
+});
+
+// Register action handler for OpenAppAction
+host.registerActionHandler("OpenAppAction", (params, taskId, complete) => {
+    handlerInvokedWith = { parameters: params, taskId };
+    // Simulate Android launching activity successfully
+    complete(true, { launchedPackage: params.packageName });
 });
 
 host.submitTextInput("gettime");
@@ -36,31 +46,39 @@ setTimeout(() => {
         "SpeakResponse is forwarded to Android"
     );
 
-    host.submitTextInput("openapp");
+    // Test registered handler dispatch with "open spotify"
+    host.submitTextInput("open spotify");
 }, 100);
 
 setTimeout(() => {
-    const actionEvent = outboundEvents.find((event) => {
-        return event.type === "actionRequested" && event.actionName === "OpenAppAction";
-    });
+    assert(
+        handlerInvokedWith !== null && handlerInvokedWith.parameters?.packageName === "com.spotify.music",
+        "Registered action handler receives OpenAppAction with resolved packageName"
+    );
 
-    assert(Boolean(actionEvent), "ActionRequested is forwarded to Android");
-
-    if (actionEvent?.type === "actionRequested") {
-        host.completeAction(actionEvent.taskId, true, { handledBy: "android-test" });
-    }
-}, 200);
-
-setTimeout(() => {
     assert(
         outboundEvents.some((event) => {
-            return event.type === "actionCompleted" && event.success === true;
+            return event.type === "actionCompleted" && event.success === true && event.result?.launchedPackage === "com.spotify.music";
         }),
-        "Android can report action completion back to the runtime"
+        "Registered action handler completion is reported back through the bridge"
+    );
+
+    // Test unregistered action auto-fail with "closeapp" (CloseAppAction has no registered handler)
+    host.submitTextInput("closeapp");
+}, 250);
+
+setTimeout(() => {
+    const unhandledActionCompleted = outboundEvents.find((event) => {
+        return event.type === "actionCompleted" && event.success === false;
+    });
+
+    assert(
+        Boolean(unhandledActionCompleted),
+        "Unregistered action is automatically failed when autoFailUnregisteredActions is enabled"
     );
 
     host.shutdown().then(() => {
         console.log(`\nAndroid Host Bridge Results: ${passed} passed, ${failed} failed\n`);
         process.exit(failed > 0 ? 1 : 0);
     });
-}, 300);
+}, 400);

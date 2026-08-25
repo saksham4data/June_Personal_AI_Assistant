@@ -13,6 +13,7 @@ import { AudioSessionManager } from "./Speech/AudioSessionManager.js";
 import { TextToSpeech } from "./Speech/TextToSpeech.js";
 import { TaskManager } from "./TaskManager/TaskManager.js";
 import { AppsPlugin } from "../Plugins/Apps/AppsPlugin.js";
+import { CorePlugin } from "../Plugins/Core/CorePlugin.js";
 import { MediaPlugin } from "../Plugins/Media/MediaPlugin.js";
 import { TimePlugin } from "../Plugins/Time/TimePlugin.js";
 import { VisionPlugin } from "../Plugins/Vision/VisionPlugin.js";
@@ -78,6 +79,7 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         new MediaPlugin(),
         new TimePlugin(),
         new VisionPlugin(),
+        new CorePlugin(),
     ];
 
     plugins.forEach((plugin) => {

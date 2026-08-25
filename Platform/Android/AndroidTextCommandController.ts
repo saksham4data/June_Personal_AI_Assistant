@@ -1,5 +1,6 @@
 import { createAndroidHost, AndroidHost } from "./AndroidHost.js";
 import { AndroidOutboundEvent } from "./AndroidEventBridge.js";
+import { ActionHandlerFn } from "./AndroidActionHandler.js";
 
 export type AndroidCommandMessageRole = "user" | "assistant" | "system";
 export type AndroidActionStatus = "pending" | "completed" | "failed";
@@ -28,6 +29,7 @@ export interface AndroidTextCommandState {
 
 export interface AndroidTextCommandControllerOptions {
     dataDir?: string;
+    autoFailUnregisteredActions?: boolean;
 }
 
 export type AndroidTextCommandStateListener = (state: AndroidTextCommandState) => void;
@@ -44,10 +46,15 @@ export class AndroidTextCommandController {
     constructor(options: AndroidTextCommandControllerOptions = {}) {
         this.host = createAndroidHost({
             dataDir: options.dataDir,
+            autoFailUnregisteredActions: options.autoFailUnregisteredActions,
             onEvent: (event) => {
                 this.handleHostEvent(event);
             },
         });
+    }
+
+    public registerActionHandler(actionName: string, handler: ActionHandlerFn): void {
+        this.host.registerActionHandler(actionName, handler);
     }
 
     public submitCommand(text: string): boolean {
