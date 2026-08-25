@@ -17,7 +17,7 @@ function assert(condition: boolean, testName: string): void {
 console.log("\nAndroid Host Bridge Test\n");
 
 const outboundEvents: AndroidOutboundEvent[] = [];
-let handlerInvokedWith: { parameters: Record<string, any>; taskId: string } | null = null;
+const invokedHandlers: Record<string, { parameters: Record<string, any>; taskId: string }> = {};
 
 const host = createAndroidHost({
     dataDir: "DataTest",
@@ -27,11 +27,25 @@ const host = createAndroidHost({
     },
 });
 
-// Register action handler for OpenAppAction
+// Register action handlers for OpenAppAction, PlayMediaAction, PauseMediaAction, and NextTrackAction
 host.registerActionHandler("OpenAppAction", (params, taskId, complete) => {
-    handlerInvokedWith = { parameters: params, taskId };
-    // Simulate Android launching activity successfully
+    invokedHandlers["OpenAppAction"] = { parameters: params, taskId };
     complete(true, { launchedPackage: params.packageName });
+});
+
+host.registerActionHandler("PlayMediaAction", (params, taskId, complete) => {
+    invokedHandlers["PlayMediaAction"] = { parameters: params, taskId };
+    complete(true, { mediaStarted: true, targetPackage: params.packageName });
+});
+
+host.registerActionHandler("PauseMediaAction", (params, taskId, complete) => {
+    invokedHandlers["PauseMediaAction"] = { parameters: params, taskId };
+    complete(true, { mediaPaused: true });
+});
+
+host.registerActionHandler("NextTrackAction", (params, taskId, complete) => {
+    invokedHandlers["NextTrackAction"] = { parameters: params, taskId };
+    complete(true, { skippedTrack: true });
 });
 
 host.submitTextInput("gettime");
@@ -46,13 +60,13 @@ setTimeout(() => {
         "SpeakResponse is forwarded to Android"
     );
 
-    // Test registered handler dispatch with "open spotify"
+    // Step 2: OpenAppAction
     host.submitTextInput("open spotify");
 }, 100);
 
 setTimeout(() => {
     assert(
-        handlerInvokedWith !== null && handlerInvokedWith.parameters?.packageName === "com.spotify.music",
+        invokedHandlers["OpenAppAction"]?.parameters?.packageName === "com.spotify.music",
         "Registered action handler receives OpenAppAction with resolved packageName"
     );
 
@@ -60,12 +74,63 @@ setTimeout(() => {
         outboundEvents.some((event) => {
             return event.type === "actionCompleted" && event.success === true && event.result?.launchedPackage === "com.spotify.music";
         }),
-        "Registered action handler completion is reported back through the bridge"
+        "OpenAppAction handler completion is reported back through the bridge"
     );
 
-    // Test unregistered action auto-fail with "closeapp" (CloseAppAction has no registered handler)
+    // Step 3: PlayMediaAction targeted at Spotify
+    host.submitTextInput("start music on Spotify");
+}, 200);
+
+setTimeout(() => {
+    assert(
+        invokedHandlers["PlayMediaAction"]?.parameters?.packageName === "com.spotify.music",
+        "Registered action handler receives PlayMediaAction with resolved packageName"
+    );
+
+    assert(
+        outboundEvents.some((event) => {
+            return event.type === "actionCompleted" && event.success === true && event.result?.mediaStarted === true;
+        }),
+        "PlayMediaAction handler completion is reported back through the bridge"
+    );
+
+    // Step 4: PauseMediaAction
+    host.submitTextInput("pause music");
+}, 300);
+
+setTimeout(() => {
+    assert(
+        Boolean(invokedHandlers["PauseMediaAction"]),
+        "Registered action handler receives PauseMediaAction"
+    );
+
+    assert(
+        outboundEvents.some((event) => {
+            return event.type === "actionCompleted" && event.success === true && event.result?.mediaPaused === true;
+        }),
+        "PauseMediaAction handler completion is reported back through the bridge"
+    );
+
+    // Step 5: NextTrackAction
+    host.submitTextInput("next song");
+}, 400);
+
+setTimeout(() => {
+    assert(
+        Boolean(invokedHandlers["NextTrackAction"]),
+        "Registered action handler receives NextTrackAction"
+    );
+
+    assert(
+        outboundEvents.some((event) => {
+            return event.type === "actionCompleted" && event.success === true && event.result?.skippedTrack === true;
+        }),
+        "NextTrackAction handler completion is reported back through the bridge"
+    );
+
+    // Step 6: Unregistered action auto-fail with "closeapp"
     host.submitTextInput("closeapp");
-}, 250);
+}, 500);
 
 setTimeout(() => {
     const unhandledActionCompleted = outboundEvents.find((event) => {
@@ -81,4 +146,4 @@ setTimeout(() => {
         console.log(`\nAndroid Host Bridge Results: ${passed} passed, ${failed} failed\n`);
         process.exit(failed > 0 ? 1 : 0);
     });
-}, 400);
+}, 600);

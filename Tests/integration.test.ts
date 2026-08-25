@@ -183,6 +183,12 @@ setTimeout(() => {
     // PauseMedia — natural phrases
     eventBus.publish(new UserInputReceivedEvent({ text: "stop the music", source: "test" }));
     eventBus.publish(new UserInputReceivedEvent({ text: "stop playing", source: "test" }));
+
+    // Track Navigation
+    eventBus.publish(new UserInputReceivedEvent({ text: "next song", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "skip this track", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "previous song", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "go back", source: "test" }));
 }, 450);
 
 
@@ -261,8 +267,17 @@ setTimeout(() => {
     const pauseIntents = recognizedIntents.filter(i => i.intentName === "PauseMediaIntent");
     assert(pauseIntents.length >= 2, "Recognized 'stop the music' and 'stop playing' as PauseMediaIntent");
 
+    // Track Navigation Assertions
+    const nextTrackIntents = recognizedIntents.filter(i => i.intentName === "NextTrackIntent");
+    assert(nextTrackIntents.length >= 2, "Recognized 'next song' and 'skip this track' as NextTrackIntent");
+
+    const prevTrackIntents = recognizedIntents.filter(i => i.intentName === "PreviousTrackIntent");
+    assert(prevTrackIntents.length >= 2, "Recognized 'previous song' and 'go back' as PreviousTrackIntent");
+
     assert(osActionsReceived.includes("CloseAppAction"), "CloseAppAction reached Platform Adapter");
     assert(osActionsReceived.includes("PauseMediaAction"), "PauseMediaAction reached Platform Adapter");
+    assert(osActionsReceived.includes("NextTrackAction"), "NextTrackAction reached Platform Adapter");
+    assert(osActionsReceived.includes("PreviousTrackAction"), "PreviousTrackAction reached Platform Adapter");
 
     console.log(`\n╔════════════════════════════════════════════════╗`);
     console.log(`║  Results: ${passed} passed, ${failed} failed${" ".repeat(Math.max(0, 24 - String(passed).length - String(failed).length))}║`);
