@@ -19,6 +19,7 @@ import { TaskManager } from "../Core/TaskManager/TaskManager.js";
 import { ActionEngine } from "../Core/ActionEngine/ActionEngine.js";
 import { ErrorHandler } from "../Core/ErrorHandler/ErrorHandler.js";
 import { AppsPlugin } from "../Plugins/Apps/AppsPlugin.js";
+import { CorePlugin } from "../Plugins/Core/CorePlugin.js";
 import { MediaPlugin } from "../Plugins/Media/MediaPlugin.js";
 import { TimePlugin } from "../Plugins/Time/TimePlugin.js";
 import { VisionPlugin } from "../Plugins/Vision/VisionPlugin.js";
@@ -69,11 +70,13 @@ const planner = new Planner(eventBus, pluginManager, (plan) => {
     taskManager.executePlan(plan);
 });
 
-// Register Plugins
+// Register Plugins (CorePlugin last — fallback handler for Greeting and Unknown)
 pluginManager.registerPlugin(new AppsPlugin());
 pluginManager.registerPlugin(new MediaPlugin());
 pluginManager.registerPlugin(new TimePlugin());
 pluginManager.registerPlugin(new VisionPlugin());
+pluginManager.registerPlugin(new CorePlugin());
+
 
 // ── Mock Platform Adapter & Trackers ─────────────────────────────────
 const osActionsReceived: string[] = [];
@@ -155,6 +158,35 @@ setTimeout(() => {
     eventBus.publish(new UserInputReceivedEvent({ text: "gibberish command", source: "test" }));
 }, 400);
 
+// ── Test 7: NLP Pattern Hardening ────────────────────────────────────
+setTimeout(() => {
+    console.log("\n── Test 7: NLP Pattern Hardening ──");
+
+    // Extended OpenApp verbs
+    eventBus.publish(new UserInputReceivedEvent({ text: "open up Maps", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "can you launch WhatsApp", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "please open Gmail", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "take me to Chrome", source: "test" }));
+
+    // Extended CloseApp verbs
+    eventBus.publish(new UserInputReceivedEvent({ text: "quit Spotify", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "exit Maps", source: "test" }));
+
+    // PlayMedia — natural phrases
+    eventBus.publish(new UserInputReceivedEvent({ text: "play music", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "resume playback", source: "test" }));
+
+    // PlayMedia — with app parameter
+    eventBus.publish(new UserInputReceivedEvent({ text: "start music on Spotify", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "play music on YouTube", source: "test" }));
+
+    // PauseMedia — natural phrases
+    eventBus.publish(new UserInputReceivedEvent({ text: "stop the music", source: "test" }));
+    eventBus.publish(new UserInputReceivedEvent({ text: "stop playing", source: "test" }));
+}, 450);
+
+
+
 // ── Final Assertions ─────────────────────────────────────────────────
 setTimeout(() => {
     console.log("\n── Final Assertions ──");
@@ -182,6 +214,55 @@ setTimeout(() => {
 
     const unknownIntent = recognizedIntents.find(i => i.intentName === "UnknownIntent");
     assert(!!unknownIntent, "Recognized 'gibberish command' as UnknownIntent");
+
+    // CorePlugin response assertions
+    assert(spokenTexts.some(t => t.includes("Hello")), "CorePlugin speaks a greeting for GreetingIntent");
+    assert(spokenTexts.some(t => t.includes("not sure")), "CorePlugin speaks a fallback for UnknownIntent");
+
+    // ── Test 7 Assertions: NLP Pattern Hardening ──────────────────────
+    console.log("\n── Test 7 Assertions ──");
+
+    // Extended OpenApp verbs
+    const openUpMaps = recognizedIntents.find(i => i.intentName === "OpenAppIntent" && i.parameters.app === "maps");
+    assert(!!openUpMaps, "Recognized 'open up Maps' as OpenAppIntent with app='maps'");
+
+    const canYouLaunchWhatsApp = recognizedIntents.find(i => i.intentName === "OpenAppIntent" && i.parameters.app === "whatsapp");
+    assert(!!canYouLaunchWhatsApp, "Recognized 'can you launch WhatsApp' as OpenAppIntent with app='whatsapp'");
+
+    const pleaseOpenGmail = recognizedIntents.find(i => i.intentName === "OpenAppIntent" && i.parameters.app === "gmail");
+    assert(!!pleaseOpenGmail, "Recognized 'please open Gmail' as OpenAppIntent with app='gmail'");
+
+    // "launch chrome" (Test 6) and "take me to Chrome" (Test 7) both produce chrome — expect ≥ 2
+    const chromeOpenIntents = recognizedIntents.filter(i => i.intentName === "OpenAppIntent" && i.parameters.app === "chrome");
+    assert(chromeOpenIntents.length >= 2, "Recognized 'take me to Chrome' as OpenAppIntent with app='chrome'");
+
+    // Extended CloseApp verbs
+    const quitSpotify = recognizedIntents.find(i => i.intentName === "CloseAppIntent" && i.parameters.app === "spotify");
+    assert(!!quitSpotify, "Recognized 'quit Spotify' as CloseAppIntent with app='spotify'");
+
+    const exitMaps = recognizedIntents.find(i => i.intentName === "CloseAppIntent" && i.parameters.app === "maps");
+    assert(!!exitMaps, "Recognized 'exit Maps' as CloseAppIntent with app='maps'");
+
+    // PlayMedia — natural phrases
+    const playMusicIntent = recognizedIntents.find(i => i.intentName === "PlayMediaIntent");
+    assert(!!playMusicIntent, "Recognized 'play music' as PlayMediaIntent");
+
+    const resumePlaybackIntent = recognizedIntents.filter(i => i.intentName === "PlayMediaIntent");
+    assert(resumePlaybackIntent.length >= 2, "Recognized 'resume playback' as PlayMediaIntent");
+
+    // PlayMedia — with app parameter
+    const startMusicOnSpotify = recognizedIntents.find(i => i.intentName === "PlayMediaIntent" && i.parameters.app === "spotify");
+    assert(!!startMusicOnSpotify, "Recognized 'start music on Spotify' as PlayMediaIntent with app='spotify'");
+
+    const playMusicOnYouTube = recognizedIntents.find(i => i.intentName === "PlayMediaIntent" && i.parameters.app === "youtube");
+    assert(!!playMusicOnYouTube, "Recognized 'play music on YouTube' as PlayMediaIntent with app='youtube'");
+
+    // PauseMedia — natural phrases
+    const pauseIntents = recognizedIntents.filter(i => i.intentName === "PauseMediaIntent");
+    assert(pauseIntents.length >= 2, "Recognized 'stop the music' and 'stop playing' as PauseMediaIntent");
+
+    assert(osActionsReceived.includes("CloseAppAction"), "CloseAppAction reached Platform Adapter");
+    assert(osActionsReceived.includes("PauseMediaAction"), "PauseMediaAction reached Platform Adapter");
 
     console.log(`\n╔════════════════════════════════════════════════╗`);
     console.log(`║  Results: ${passed} passed, ${failed} failed${" ".repeat(Math.max(0, 24 - String(passed).length - String(failed).length))}║`);
