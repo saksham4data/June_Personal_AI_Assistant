@@ -18,11 +18,39 @@ export class AndroidAdapter {
         console.log(`[AndroidAdapter] Intercepted Action: ${payload.actionName}`);
         
         switch (payload.actionName) {
-            case "OpenAppAction":
+            case "OpenAppAction": {
                 const pkg = payload.parameters["packageName"] as string ?? "com.android.settings";
                 console.log(`[AndroidAdapter] Would launch package: ${pkg}`);
                 this.publishCompletion(payload.taskId, true);
                 break;
+            }
+            case "CloseAppAction": {
+                const pkg = payload.parameters["packageName"] as string ?? payload.parameters["app"] as string ?? "unknown";
+                console.log(`[AndroidAdapter] Would close package/app: ${pkg}`);
+                this.publishCompletion(payload.taskId, true);
+                break;
+            }
+            case "PlayMediaAction": {
+                const pkg = payload.parameters["packageName"] as string | undefined;
+                console.log(`[AndroidAdapter] Would play media${pkg ? ` on ${pkg}` : ""}`);
+                this.publishCompletion(payload.taskId, true);
+                break;
+            }
+            case "PauseMediaAction": {
+                console.log(`[AndroidAdapter] Would pause media`);
+                this.publishCompletion(payload.taskId, true);
+                break;
+            }
+            case "NextTrackAction": {
+                console.log(`[AndroidAdapter] Would skip to next track`);
+                this.publishCompletion(payload.taskId, true);
+                break;
+            }
+            case "PreviousTrackAction": {
+                console.log(`[AndroidAdapter] Would go to previous track`);
+                this.publishCompletion(payload.taskId, true);
+                break;
+            }
             default:
                 console.log(`[AndroidAdapter] Unsupported action: ${payload.actionName}`);
                 this.publishCompletion(payload.taskId, false);

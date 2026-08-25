@@ -7,6 +7,24 @@ import { IBaseIntent } from "../../Shared/Models/Intents/BaseIntent.js";
  */
 const MEDIA_CONTENT = "(?:music|songs?|videos?|podcast|playlist|media|something|playback)";
 
+/**
+ * Static mapping of common media app names to canonical Android package names.
+ */
+const KNOWN_MEDIA_PACKAGE_MAP: Record<string, string> = {
+    spotify: "com.spotify.music",
+    youtube: "com.google.android.youtube",
+    "youtube music": "com.google.android.apps.youtube.music",
+    youtubemusic: "com.google.android.apps.youtube.music",
+    amazonmusic: "com.amazon.mp3",
+    "amazon music": "com.amazon.mp3",
+    apple: "com.apple.android.music",
+    "apple music": "com.apple.android.music",
+    applemusic: "com.apple.android.music",
+    pandora: "com.pandora.android",
+    soundcloud: "com.soundcloud.android",
+    vlc: "org.videolan.vlc",
+};
+
 export class MediaPlugin implements IPlugin {
     public name = "MediaPlugin";
     public version = "1.0.0";
@@ -60,11 +78,43 @@ export class MediaPlugin implements IPlugin {
                         return { matched: true };
                     }
 
+                    // Pattern: "pause [the] [music/media/playback]"
+                    // Examples: "pause", "pause music", "pause playback"
+                    if (/^pause(?:\s+(?:the\s+)?(?:music|media|playback|song|video))?$/.test(normalizedText)) {
+                        return { matched: true };
+                    }
+
                     // Legacy shortcuts
                     if (normalizedText === "pause" || normalizedText === "pausemedia") {
                         return { matched: true };
                     }
 
+                    return { matched: false };
+                }
+            },
+            {
+                name: "NextTrackIntent",
+                confidence: 1.0,
+                parameters: {},
+                match: (normalizedText: string) => {
+                    // Pattern: "next [song/track/music]", "skip [song/track/this song]"
+                    // Examples: "next song", "next track", "skip song", "skip this track", "next"
+                    if (/^(?:next|skip)(?:\s+(?:this\s+)?(?:song|track|music|audio))?$/i.test(normalizedText)) {
+                        return { matched: true, parameters: {} };
+                    }
+                    return { matched: false };
+                }
+            },
+            {
+                name: "PreviousTrackIntent",
+                confidence: 1.0,
+                parameters: {},
+                match: (normalizedText: string) => {
+                    // Pattern: "previous [song/track]", "prior track", "go back"
+                    // Examples: "previous song", "previous track", "prev track", "go back"
+                    if (/^(?:previous|prior|prev)(?:\s+(?:this\s+)?(?:song|track|music|audio))?$/i.test(normalizedText) || normalizedText === "go back") {
+                        return { matched: true, parameters: {} };
+                    }
                     return { matched: false };
                 }
             }
@@ -74,15 +124,32 @@ export class MediaPlugin implements IPlugin {
     public planIntent(intent: IBaseIntent): IAction[] | undefined {
         if (intent.name === "PlayMediaIntent") {
             const app = intent.parameters["app"] as string | undefined;
-            // Pass app through so the platform adapter can target a specific app.
-            // If no app was extracted, parameters are empty — adapter plays via default player.
+            const parameters: Record<string, any> = {};
+            if (app) {
+                parameters.app = app;
+                const normalizedApp = app.toLowerCase().trim();
+                const packageName = KNOWN_MEDIA_PACKAGE_MAP[normalizedApp];
+                if (packageName) {
+                    parameters.packageName = packageName;
+                }
+            }
             return [
-                { actionName: "PlayMediaAction", parameters: app ? { app } : {} }
+                { actionName: "PlayMediaAction", parameters }
             ];
         }
         if (intent.name === "PauseMediaIntent") {
             return [
                 { actionName: "PauseMediaAction", parameters: {} }
+            ];
+        }
+        if (intent.name === "NextTrackIntent") {
+            return [
+                { actionName: "NextTrackAction", parameters: {} }
+            ];
+        }
+        if (intent.name === "PreviousTrackIntent") {
+            return [
+                { actionName: "PreviousTrackAction", parameters: {} }
             ];
         }
         return undefined;
