@@ -1,0 +1,302 @@
+{
+  "Core/ActionEngine/ActionEngine.ts": {
+    "mtime": 1784907341.7491536,
+    "seen": 1787742940.1401784,
+    "ast_hash": "a3a7659200cdc7de6d5e4cf8a5877aa3",
+    "semantic_hash": "a3a7659200cdc7de6d5e4cf8a5877aa3"
+  },
+  "Core/Context/ContextEngine.ts": {
+    "mtime": 1784907238.512851,
+    "seen": 1787742940.140185,
+    "ast_hash": "a7a4fedb760ce0d80c1e67f8f15fda49",
+    "semantic_hash": "a7a4fedb760ce0d80c1e67f8f15fda49"
+  },
+  "Core/Conversation/CommandParser.ts": {
+    "mtime": 1784904624.0308964,
+    "seen": 1787742940.140188,
+    "ast_hash": "2f660cb173418d82662c0eae7ca56825",
+    "semantic_hash": "2f660cb173418d82662c0eae7ca56825"
+  },
+  "Core/Conversation/ConversationManager.ts": {
+    "mtime": 1784907229.7101216,
+    "seen": 1787742940.1401894,
+    "ast_hash": "5430a43bb672a471598c894c6709aed7",
+    "semantic_hash": "5430a43bb672a471598c894c6709aed7"
+  },
+  "Core/ErrorHandler/ErrorHandler.ts": {
+    "mtime": 1784907127.7844596,
+    "seen": 1787742940.1401904,
+    "ast_hash": "0e927dec260d02ab167dd9e2aa059ff1",
+    "semantic_hash": "0e927dec260d02ab167dd9e2aa059ff1"
+  },
+  "Core/EventBus/EventBus.ts": {
+    "mtime": 1784907109.068176,
+    "seen": 1787742940.140192,
+    "ast_hash": "188e0b85f0ea2d4a89704c0ad5825fd7",
+    "semantic_hash": "188e0b85f0ea2d4a89704c0ad5825fd7"
+  },
+  "Core/Intent/IntentEngine.ts": {
+    "mtime": 1786378461.1477983,
+    "seen": 1787742940.140194,
+    "ast_hash": "9d10feec8a3e903cfbc1cc9fc496c871",
+    "semantic_hash": "9d10feec8a3e903cfbc1cc9fc496c871"
+  },
+  "Core/JuneRuntime.ts": {
+    "mtime": 1787690424.215161,
+    "seen": 1787742940.1401954,
+    "ast_hash": "95c0a585f896774556564a2d09fe2968",
+    "semantic_hash": "95c0a585f896774556564a2d09fe2968"
+  },
+  "Core/Memory/PersistentMemory.ts": {
+    "mtime": 1784907209.411095,
+    "seen": 1787742940.140197,
+    "ast_hash": "3ff957c4e266116b826e636c50d9a258",
+    "semantic_hash": "3ff957c4e266116b826e636c50d9a258"
+  },
+  "Core/Memory/SessionMemory.ts": {
+    "mtime": 1784907318.13033,
+    "seen": 1787742940.1401985,
+    "ast_hash": "a5d9ce63c94c34f080f4bb89d5de8c69",
+    "semantic_hash": "a5d9ce63c94c34f080f4bb89d5de8c69"
+  },
+  "Core/Network/SyncService.ts": {
+    "mtime": 1784907311.0539792,
+    "seen": 1787742940.1402,
+    "ast_hash": "3e41c875c06b35ece7cc245fe2c9b3d0",
+    "semantic_hash": "3e41c875c06b35ece7cc245fe2c9b3d0"
+  },
+  "Core/Planner/Planner.ts": {
+    "mtime": 1784907259.978691,
+    "seen": 1787742940.1402018,
+    "ast_hash": "5f047518441f9bbda9a95178bd4f31c9",
+    "semantic_hash": "5f047518441f9bbda9a95178bd4f31c9"
+  },
+  "Core/PluginManager/PluginManager.ts": {
+    "mtime": 1784907265.813281,
+    "seen": 1787742940.140203,
+    "ast_hash": "3e61f7e59eed554b288b35148ad3181b",
+    "semantic_hash": "3e61f7e59eed554b288b35148ad3181b"
+  },
+  "Core/Preferences/PreferenceSystem.ts": {
+    "mtime": 1784907320.2366648,
+    "seen": 1787742940.140205,
+    "ast_hash": "d081469c285bcbf38e4a269baa3cfd21",
+    "semantic_hash": "d081469c285bcbf38e4a269baa3cfd21"
+  },
+  "Core/Speech/AudioSessionManager.ts": {
+    "mtime": 1784907290.9222367,
+    "seen": 1787742940.1402059,
+    "ast_hash": "2faccaac239f93e789d933cf4d36dcf7",
+    "semantic_hash": "2faccaac239f93e789d933cf4d36dcf7"
+  },
+  "Core/Speech/SpeechToText.ts": {
+    "mtime": 1784907284.4577475,
+    "seen": 1787742940.1402073,
+    "ast_hash": "1e804495fd304e7609872e81f4357d73",
+    "semantic_hash": "1e804495fd304e7609872e81f4357d73"
+  },
+  "Core/Speech/TextToSpeech.ts": {
+    "mtime": 1784907288.8271499,
+    "seen": 1787742940.1402085,
+    "ast_hash": "2c13d3ead631c2e476391afa4c59ef17",
+    "semantic_hash": "2c13d3ead631c2e476391afa4c59ef17"
+  },
+  "Core/Speech/WakeWordListener.ts": {
+    "mtime": 1784907280.580696,
+    "seen": 1787742940.1402097,
+    "ast_hash": "e2be5129dfd5191776cabbbaa5d30509",
+    "semantic_hash": "e2be5129dfd5191776cabbbaa5d30509"
+  },
+  "Core/TaskManager/TaskManager.ts": {
+    "mtime": 1784907263.6945076,
+    "seen": 1787742940.1402118,
+    "ast_hash": "bce9d0f4db880bb811895dfee25db05e",
+    "semantic_hash": "bce9d0f4db880bb811895dfee25db05e"
+  },
+  "Core/Vision/VisionEngine.ts": {
+    "mtime": 1784907314.6523502,
+    "seen": 1787742940.140213,
+    "ast_hash": "84a86622784a15fa9f4c84659820a240",
+    "semantic_hash": "84a86622784a15fa9f4c84659820a240"
+  },
+  "Core/index.ts": {
+    "mtime": 1785858217.963765,
+    "seen": 1787742940.140214,
+    "ast_hash": "b146baae2bdd1879d297ab6202e377e5",
+    "semantic_hash": "b146baae2bdd1879d297ab6202e377e5"
+  },
+  "Platform/Android/AndroidActionHandler.ts": {
+    "mtime": 1787692731.029005,
+    "seen": 1787742940.1402154,
+    "ast_hash": "9bc7166a713815434023b5428343217c",
+    "semantic_hash": "9bc7166a713815434023b5428343217c"
+  },
+  "Platform/Android/AndroidAdapter.ts": {
+    "mtime": 1787693392.5252197,
+    "seen": 1787742940.140217,
+    "ast_hash": "c0f3fa4571ea5e99fe284bf721169376",
+    "semantic_hash": "c0f3fa4571ea5e99fe284bf721169376"
+  },
+  "Platform/Android/AndroidEventBridge.ts": {
+    "mtime": 1785858502.480762,
+    "seen": 1787742940.1402187,
+    "ast_hash": "3aaa054d9ecae14559c5b8b00c35da73",
+    "semantic_hash": "3aaa054d9ecae14559c5b8b00c35da73"
+  },
+  "Platform/Android/AndroidHost.ts": {
+    "mtime": 1787692745.81241,
+    "seen": 1787742940.14022,
+    "ast_hash": "07e7c14790e5bdbc6a0466fb790f159b",
+    "semantic_hash": "07e7c14790e5bdbc6a0466fb790f159b"
+  },
+  "Platform/Android/AndroidTTSProvider.ts": {
+    "mtime": 1785859388.840736,
+    "seen": 1787742940.1402214,
+    "ast_hash": "7f20384bc5cfcee5d03b1fb599cf7116",
+    "semantic_hash": "7f20384bc5cfcee5d03b1fb599cf7116"
+  },
+  "Platform/Android/AndroidTextCommandController.ts": {
+    "mtime": 1787692770.495903,
+    "seen": 1787742940.1402228,
+    "ast_hash": "457b478ffeaa54b161ed22ab44fa2a1c",
+    "semantic_hash": "457b478ffeaa54b161ed22ab44fa2a1c"
+  },
+  "Platform/Windows/WindowsAdapter.ts": {
+    "mtime": 1784907189.8619568,
+    "seen": 1787742940.1402245,
+    "ast_hash": "c22117457a0f5eb1071b06cddea73526",
+    "semantic_hash": "c22117457a0f5eb1071b06cddea73526"
+  },
+  "Plugins/Apps/AppsPlugin.ts": {
+    "mtime": 1787692628.6213048,
+    "seen": 1787742940.1402264,
+    "ast_hash": "a11c74ae85ce66c22bb5fd4d75ee65bf",
+    "semantic_hash": "a11c74ae85ce66c22bb5fd4d75ee65bf"
+  },
+  "Plugins/Core/CorePlugin.ts": {
+    "mtime": 1787690484.1935513,
+    "seen": 1787742940.1402276,
+    "ast_hash": "4ad36b8addc38976a147957d5029d9bf",
+    "semantic_hash": "4ad36b8addc38976a147957d5029d9bf"
+  },
+  "Plugins/Media/MediaPlugin.ts": {
+    "mtime": 1787693387.7452629,
+    "seen": 1787742940.1402287,
+    "ast_hash": "c558537d593aecab243401916c1793d5",
+    "semantic_hash": "c558537d593aecab243401916c1793d5"
+  },
+  "Plugins/Time/TimePlugin.ts": {
+    "mtime": 1786378379.535567,
+    "seen": 1787742940.1402304,
+    "ast_hash": "a5123af1c0d08565a906d74fb014d36a",
+    "semantic_hash": "a5123af1c0d08565a906d74fb014d36a"
+  },
+  "Plugins/Vision/VisionPlugin.ts": {
+    "mtime": 1786378387.5356388,
+    "seen": 1787742940.1402316,
+    "ast_hash": "7e57b1ca944c4fc87053efb67f9cc228",
+    "semantic_hash": "7e57b1ca944c4fc87053efb67f9cc228"
+  },
+  "Shared/Constants/EventTypes.ts": {
+    "mtime": 1784906747.3921905,
+    "seen": 1787742940.140233,
+    "ast_hash": "13886f800d625cf692874584f85b12ae",
+    "semantic_hash": "13886f800d625cf692874584f85b12ae"
+  },
+  "Shared/Interfaces/IEventBus.ts": {
+    "mtime": 1784905972.8981564,
+    "seen": 1787742940.1402345,
+    "ast_hash": "609644ab0ec7c681c4240a3cd9c0b1ab",
+    "semantic_hash": "609644ab0ec7c681c4240a3cd9c0b1ab"
+  },
+  "Shared/Interfaces/ILifecycle.ts": {
+    "mtime": 1784906762.6653314,
+    "seen": 1787742940.1402357,
+    "ast_hash": "14fb1220a552a11744a773ae7c785907",
+    "semantic_hash": "14fb1220a552a11744a773ae7c785907"
+  },
+  "Shared/Interfaces/IMemoryStore.ts": {
+    "mtime": 1784904827.4043038,
+    "seen": 1787742940.1402373,
+    "ast_hash": "451a67a93099fda1867894384a84654c",
+    "semantic_hash": "451a67a93099fda1867894384a84654c"
+  },
+  "Shared/Interfaces/IPlugin.ts": {
+    "mtime": 1784907385.0652518,
+    "seen": 1787742940.1402383,
+    "ast_hash": "40c0dd7881e38e978496408081186036",
+    "semantic_hash": "40c0dd7881e38e978496408081186036"
+  },
+  "Shared/Interfaces/ISpeechProviders.ts": {
+    "mtime": 1784905081.731814,
+    "seen": 1787742940.1402397,
+    "ast_hash": "80ca052219ff7354191be8c9ae5e2b7e",
+    "semantic_hash": "80ca052219ff7354191be8c9ae5e2b7e"
+  },
+  "Shared/Interfaces/IVisionProviders.ts": {
+    "mtime": 1784906137.55558,
+    "seen": 1787742940.1402411,
+    "ast_hash": "0c6b195f9dd20c9925e44c6b3693d8ef",
+    "semantic_hash": "0c6b195f9dd20c9925e44c6b3693d8ef"
+  },
+  "Shared/Models/Events/SystemEvents.ts": {
+    "mtime": 1784907376.3151073,
+    "seen": 1787742940.1402423,
+    "ast_hash": "bf594249546c6e28d5521d5466ef932c",
+    "semantic_hash": "bf594249546c6e28d5521d5466ef932c"
+  },
+  "Shared/Models/Intents/BaseIntent.ts": {
+    "mtime": 1786378350.4698162,
+    "seen": 1787742940.1402438,
+    "ast_hash": "8d1d20b688af6d734c1e769fbb84710e",
+    "semantic_hash": "8d1d20b688af6d734c1e769fbb84710e"
+  },
+  "Shared/Models/Intents/SystemIntents.ts": {
+    "mtime": 1787693593.882382,
+    "seen": 1787742940.140245,
+    "ast_hash": "5d0b4aa6902050f358ebe558353c6937",
+    "semantic_hash": "5d0b4aa6902050f358ebe558353c6937"
+  },
+  "Shared/Models/Tasks/TaskPlan.ts": {
+    "mtime": 1784907382.98034,
+    "seen": 1787742940.1402476,
+    "ast_hash": "dcf5a596b7a02ea51e653b9b512eda8e",
+    "semantic_hash": "dcf5a596b7a02ea51e653b9b512eda8e"
+  },
+  "Tests/androidHost.test.ts": {
+    "mtime": 1787693564.3071575,
+    "seen": 1787742940.1402488,
+    "ast_hash": "f351ad2d78effb1262b69a502a8a65a4",
+    "semantic_hash": "f351ad2d78effb1262b69a502a8a65a4"
+  },
+  "Tests/androidTTSProvider.test.ts": {
+    "mtime": 1785859388.865595,
+    "seen": 1787742940.1402504,
+    "ast_hash": "f8ea64b4b367f6acd4c11ac261f54c19",
+    "semantic_hash": "f8ea64b4b367f6acd4c11ac261f54c19"
+  },
+  "Tests/androidTextCommandController.test.ts": {
+    "mtime": 1785859038.084257,
+    "seen": 1787742940.1402524,
+    "ast_hash": "59ff972690f9b7111c69beef63a2454c",
+    "semantic_hash": "59ff972690f9b7111c69beef63a2454c"
+  },
+  "Tests/integration.test.ts": {
+    "mtime": 1787693574.7437215,
+    "seen": 1787742940.140254,
+    "ast_hash": "ef04fce70f169f85c29880ddb5fe722c",
+    "semantic_hash": "ef04fce70f169f85c29880ddb5fe722c"
+  },
+  "package.json": {
+    "mtime": 1785859388.865595,
+    "seen": 1787742940.1402555,
+    "ast_hash": "8b41e9d42c87bce7371c58f9954f00c8",
+    "semantic_hash": "8b41e9d42c87bce7371c58f9954f00c8"
+  },
+  "tsconfig.json": {
+    "mtime": 1784907069.4672747,
+    "seen": 1787742940.140257,
+    "ast_hash": "b70f14d01ea92d4f635d094ee25dbbe4",
+    "semantic_hash": "b70f14d01ea92d4f635d094ee25dbbe4"
+  }
+}

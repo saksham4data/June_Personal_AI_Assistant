@@ -65,3 +65,7 @@ testPhase*.js
 testPhase*.d.ts
 testPhase*.js.map
 testPhase*.d.ts.map
+
+# Python virtual environment
+.venv/
+

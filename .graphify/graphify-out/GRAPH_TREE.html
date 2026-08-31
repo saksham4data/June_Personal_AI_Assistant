@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>/ — graphify tree viewer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+    h1 {
+      margin: 20px 0 0 24px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #1e3a56;
+    }
+    .controls {
+      margin: 20px 0 15px 24px;
+    }
+    button {
+      margin-right: 10px;
+      padding: 8px 18px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s ease-in-out;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    button:active {
+      background: #004085;
+    }
+    #tree-container {
+      width: calc(100vw - 48px); /* Adjust for body margin/padding */
+      height: 85vh;
+      overflow: auto;
+      border-radius: 8px;
+      background: #fff;
+      margin-left: 24px;
+      margin-right: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border: 1px solid #ddd;
+    }
+    svg {
+      background: #fff;
+      border-radius: 8px;
+      display: block; /* Important for D3 */
+    }
+    .node circle {
+      stroke-width: 2.5px;
+    }
+    .node text { /* Base style for the <text> container */
+      font: 13px 'Segoe UI', sans-serif;
+      paint-order: stroke fill; /* Ensures text is readable over lines */
+      stroke: #fff; /* White halo */
+      stroke-width: 3px; /* Halo thickness */
+      stroke-linejoin: round;
+      stroke-opacity: 0.85; /* Halo opacity */
+    }
+    .link {
+      fill: none;
+      stroke-opacity: 0.7;
+      stroke-width: 2px;
+    }
+  </style>
+</head>
+<body>
+  <h1>/ — Knowledge Graph</h1>
+  <div class="controls">
+    <button onclick="expandAll()">Expand All</button>
+    <button onclick="collapseAll()">Collapse All</button>
+    <button onclick="resetView()">Reset View</button>
+  </div>
+  <div id="tree-container">
+    <svg id="tree-svg" width="6000" height="8000"></svg>
+  </div>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script>
+    const initialJsonData = {"name":"/","total_count":333,"children":[{"name":"Core","total_count":102,"children":[{"name":"ActionEngine","total_count":3,"children":[{"name":"ActionEngine.ts","total_count":3,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".requestAction()","total_count":1,"children":[]},{"name":"ActionEngine","total_count":1,"children":[]}]}]},{"name":"Context","total_count":6,"children":[{"name":"ContextEngine.ts","total_count":6,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".getContext()","total_count":1,"children":[]},{"name":".getFullContext()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":".updateContext()","total_count":1,"children":[]},{"name":"ContextEngine","total_count":1,"children":[]}]}]},{"name":"Conversation","total_count":7,"children":[{"name":"CommandParser.ts","total_count":3,"children":[{"name":".parse()","total_count":1,"children":[]},{"name":"CommandParser","total_count":1,"children":[]},{"name":"ParsedCommand","total_count":1,"children":[]}]},{"name":"ConversationManager.ts","total_count":4,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".handleUserInput()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":"ConversationManager","total_count":1,"children":[]}]}]},{"name":"ErrorHandler","total_count":7,"children":[{"name":"ErrorHandler.ts","total_count":7,"children":[{"name":".appendLog()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".getErrorLog()","total_count":1,"children":[]},{"name":".handleSystemError()","total_count":1,"children":[]},{"name":".handleTaskFailure()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":"ErrorHandler","total_count":1,"children":[]}]}]},{"name":"EventBus","total_count":10,"children":[{"name":"EventBus.ts","total_count":10,"children":[{"name":".dispatch()","total_count":1,"children":[]},{"name":".getEventLog()","total_count":1,"children":[]},{"name":".getSubscriptionCount()","total_count":1,"children":[]},{"name":".publish()","total_count":1,"children":[]},{"name":".shutdown()","total_count":1,"children":[]},{"name":".subscribe()","total_count":1,"children":[]},{"name":".unsubscribe()","total_count":1,"children":[]},{"name":".use()","total_count":1,"children":[]},{"name":"EventBus","total_count":1,"children":[]},{"name":"EventMiddleware","total_count":1,"children":[]}]}]},{"name":"index.ts","total_count":3,"children":[{"name":"promptUser()","total_count":1,"children":[]},{"name":"rl","total_count":1,"children":[]},{"name":"runtime","total_count":1,"children":[]}]},{"name":"Intent","total_count":4,"children":[{"name":"IntentEngine.ts","total_count":4,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".determineIntent()","total_count":1,"children":[]},{"name":".registerIntent()","total_count":1,"children":[]},{"name":"IntentEngine","total_count":1,"children":[]}]}]},{"name":"JuneRuntime.ts","total_count":5,"children":[{"name":".publishUserInput()","total_count":1,"children":[]},{"name":".shutdown()","total_count":1,"children":[]},{"name":"createJuneRuntime()","total_count":1,"children":[]},{"name":"JuneRuntime","total_count":1,"children":[]},{"name":"JuneRuntimeOptions","total_count":1,"children":[]}]},{"name":"Memory","total_count":16,"children":[{"name":"PersistentMemory.ts","total_count":10,"children":[{"name":".clear()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".delete()","total_count":1,"children":[]},{"name":".flushToDisk()","total_count":1,"children":[]},{"name":".get()","total_count":1,"children":[]},{"name":".loadFromDisk()","total_count":1,"children":[]},{"name":".scheduleSave()","total_count":1,"children":[]},{"name":".set()","total_count":1,"children":[]},{"name":".shutdown()","total_count":1,"children":[]},{"name":"PersistentMemory","total_count":1,"children":[]}]},{"name":"SessionMemory.ts","total_count":6,"children":[{"name":".clear()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".delete()","total_count":1,"children":[]},{"name":".get()","total_count":1,"children":[]},{"name":".set()","total_count":1,"children":[]},{"name":"SessionMemory","total_count":1,"children":[]}]}]},{"name":"Network","total_count":4,"children":[{"name":"SyncService.ts","total_count":4,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".initializeEgress()","total_count":1,"children":[]},{"name":".receiveNetworkEvent()","total_count":1,"children":[]},{"name":"SyncService","total_count":1,"children":[]}]}]},{"name":"Planner","total_count":4,"children":[{"name":"Planner.ts","total_count":4,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".handleIntent()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":"Planner","total_count":1,"children":[]}]}]},{"name":"PluginManager","total_count":4,"children":[{"name":"PluginManager.ts","total_count":4,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".getPlugins()","total_count":1,"children":[]},{"name":".registerPlugin()","total_count":1,"children":[]},{"name":"PluginManager","total_count":1,"children":[]}]}]},{"name":"Preferences","total_count":4,"children":[{"name":"PreferenceSystem.ts","total_count":4,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".getPreference()","total_count":1,"children":[]},{"name":".setPreference()","total_count":1,"children":[]},{"name":"PreferenceSystem","total_count":1,"children":[]}]}]},{"name":"Speech","total_count":16,"children":[{"name":"AudioSessionManager.ts","total_count":6,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".endSession()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":".markTTSComplete()","total_count":1,"children":[]},{"name":".startSession()","total_count":1,"children":[]},{"name":"AudioSessionManager","total_count":1,"children":[]}]},{"name":"SpeechToText.ts","total_count":3,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":"SpeechToText","total_count":1,"children":[]}]},{"name":"TextToSpeech.ts","total_count":3,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":"TextToSpeech","total_count":1,"children":[]}]},{"name":"WakeWordListener.ts","total_count":4,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".start()","total_count":1,"children":[]},{"name":".stop()","total_count":1,"children":[]},{"name":"WakeWordListener","total_count":1,"children":[]}]}]},{"name":"TaskManager","total_count":6,"children":[{"name":"TaskManager.ts","total_count":6,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".executeNextStep()","total_count":1,"children":[]},{"name":".executePlan()","total_count":1,"children":[]},{"name":".handleActionCompletion()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":"TaskManager","total_count":1,"children":[]}]}]},{"name":"Vision","total_count":3,"children":[{"name":"VisionEngine.ts","total_count":3,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":"VisionEngine","total_count":1,"children":[]}]}]}]},{"name":"package.json","total_count":24,"children":[{"name":"@types/node","total_count":1,"children":[]},{"name":"@types/node","total_count":1,"children":[]},{"name":"ai","total_count":1,"children":[]},{"name":"assistant","total_count":1,"children":[]},{"name":"author","total_count":1,"children":[]},{"name":"build","total_count":1,"children":[]},{"name":"clean","total_count":1,"children":[]},{"name":"companion","total_count":1,"children":[]},{"name":"description","total_count":1,"children":[]},{"name":"devDependencies","total_count":1,"children":[]},{"name":"keywords","total_count":1,"children":[]},{"name":"license","total_count":1,"children":[]},{"name":"main","total_count":1,"children":[]},{"name":"name","total_count":1,"children":[]},{"name":"rimraf","total_count":1,"children":[]},{"name":"rimraf","total_count":1,"children":[]},{"name":"scripts","total_count":1,"children":[]},{"name":"start","total_count":1,"children":[]},{"name":"test","total_count":1,"children":[]},{"name":"type","total_count":1,"children":[]},{"name":"typescript","total_count":1,"children":[]},{"name":"typescript","total_count":1,"children":[]},{"name":"version","total_count":1,"children":[]},{"name":"voice","total_count":1,"children":[]}]},{"name":"Platform","total_count":65,"children":[{"name":"Android","total_count":57,"children":[{"name":"AndroidActionHandler.ts","total_count":7,"children":[{"name":".clear()","total_count":1,"children":[]},{"name":".handle()","total_count":1,"children":[]},{"name":".hasHandler()","total_count":1,"children":[]},{"name":".register()","total_count":1,"children":[]},{"name":".unregister()","total_count":1,"children":[]},{"name":"ActionHandlerFn","total_count":1,"children":[]},{"name":"AndroidActionHandler","total_count":1,"children":[]}]},{"name":"AndroidAdapter.ts","total_count":5,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".handleAction()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":".publishCompletion()","total_count":1,"children":[]},{"name":"AndroidAdapter","total_count":1,"children":[]}]},{"name":"AndroidEventBridge.ts","total_count":10,"children":[{"name":".completeAction()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".dispose()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":".onEvent()","total_count":1,"children":[]},{"name":".submitTextInput()","total_count":1,"children":[]},{"name":".subscribe()","total_count":1,"children":[]},{"name":"AndroidEventBridge","total_count":1,"children":[]},{"name":"AndroidEventBridgeCallbacks","total_count":1,"children":[]},{"name":"AndroidOutboundEvent","total_count":1,"children":[]}]},{"name":"AndroidHost.ts","total_count":7,"children":[{"name":".completeAction()","total_count":1,"children":[]},{"name":".registerActionHandler()","total_count":1,"children":[]},{"name":".shutdown()","total_count":1,"children":[]},{"name":".submitTextInput()","total_count":1,"children":[]},{"name":"AndroidHost","total_count":1,"children":[]},{"name":"AndroidHostOptions","total_count":1,"children":[]},{"name":"createAndroidHost()","total_count":1,"children":[]}]},{"name":"AndroidTextCommandController.ts","total_count":19,"children":[{"name":".completeAction()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".createMessage()","total_count":1,"children":[]},{"name":".emitState()","total_count":1,"children":[]},{"name":".getState()","total_count":1,"children":[]},{"name":".handleHostEvent()","total_count":1,"children":[]},{"name":".hasPendingActions()","total_count":1,"children":[]},{"name":".registerActionHandler()","total_count":1,"children":[]},{"name":".shutdown()","total_count":1,"children":[]},{"name":".submitCommand()","total_count":1,"children":[]},{"name":".subscribe()","total_count":1,"children":[]},{"name":"AndroidActionItem","total_count":1,"children":[]},{"name":"AndroidActionStatus","total_count":1,"children":[]},{"name":"AndroidCommandMessage","total_count":1,"children":[]},{"name":"AndroidCommandMessageRole","total_count":1,"children":[]},{"name":"AndroidTextCommandController","total_count":1,"children":[]},{"name":"AndroidTextCommandControllerOptions","total_count":1,"children":[]},{"name":"AndroidTextCommandState","total_count":1,"children":[]},{"name":"AndroidTextCommandStateListener","total_count":1,"children":[]}]},{"name":"AndroidTTSProvider.ts","total_count":9,"children":[{"name":".complete()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".onSpeakRequested()","total_count":1,"children":[]},{"name":".onStopRequested()","total_count":1,"children":[]},{"name":".speak()","total_count":1,"children":[]},{"name":".stop()","total_count":1,"children":[]},{"name":"AndroidTTSProvider","total_count":1,"children":[]},{"name":"AndroidTTSProviderCallbacks","total_count":1,"children":[]},{"name":"AndroidTTSRequest","total_count":1,"children":[]}]}]},{"name":"Windows","total_count":8,"children":[{"name":"WindowsAdapter.ts","total_count":8,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".handleAction()","total_count":1,"children":[]},{"name":".handleCloseApp()","total_count":1,"children":[]},{"name":".handleOpenApp()","total_count":1,"children":[]},{"name":".initializeSubscriptions()","total_count":1,"children":[]},{"name":".publishCompletion()","total_count":1,"children":[]},{"name":"SAFE_APP_REGISTRY","total_count":1,"children":[]},{"name":"WindowsAdapter","total_count":1,"children":[]}]}]}]},{"name":"Plugins","total_count":17,"children":[{"name":"Apps","total_count":4,"children":[{"name":"AppsPlugin.ts","total_count":4,"children":[{"name":".getIntents()","total_count":1,"children":[]},{"name":".planIntent()","total_count":1,"children":[]},{"name":"AppsPlugin","total_count":1,"children":[]},{"name":"KNOWN_PACKAGE_MAP","total_count":1,"children":[]}]}]},{"name":"Core","total_count":3,"children":[{"name":"CorePlugin.ts","total_count":3,"children":[{"name":".getIntents()","total_count":1,"children":[]},{"name":".planIntent()","total_count":1,"children":[]},{"name":"CorePlugin","total_count":1,"children":[]}]}]},{"name":"Media","total_count":4,"children":[{"name":"MediaPlugin.ts","total_count":4,"children":[{"name":".getIntents()","total_count":1,"children":[]},{"name":".planIntent()","total_count":1,"children":[]},{"name":"KNOWN_MEDIA_PACKAGE_MAP","total_count":1,"children":[]},{"name":"MediaPlugin","total_count":1,"children":[]}]}]},{"name":"Time","total_count":3,"children":[{"name":"TimePlugin.ts","total_count":3,"children":[{"name":".getIntents()","total_count":1,"children":[]},{"name":".planIntent()","total_count":1,"children":[]},{"name":"TimePlugin","total_count":1,"children":[]}]}]},{"name":"Vision","total_count":3,"children":[{"name":"VisionPlugin.ts","total_count":3,"children":[{"name":".getIntents()","total_count":1,"children":[]},{"name":".planIntent()","total_count":1,"children":[]},{"name":"VisionPlugin","total_count":1,"children":[]}]}]}]},{"name":"Shared","total_count":76,"children":[{"name":"Constants","total_count":2,"children":[{"name":"EventTypes.ts","total_count":2,"children":[{"name":"SystemEventType","total_count":1,"children":[]},{"name":"SystemEventTypes","total_count":1,"children":[]}]}]},{"name":"Interfaces","total_count":32,"children":[{"name":"IEventBus.ts","total_count":6,"children":[{"name":".publish()","total_count":1,"children":[]},{"name":".subscribe()","total_count":1,"children":[]},{"name":".unsubscribe()","total_count":1,"children":[]},{"name":"EventCallback","total_count":1,"children":[]},{"name":"IEvent","total_count":1,"children":[]},{"name":"IEventBus","total_count":1,"children":[]}]},{"name":"ILifecycle.ts","total_count":3,"children":[{"name":".initialize()","total_count":1,"children":[]},{"name":".shutdown()","total_count":1,"children":[]},{"name":"ILifecycle","total_count":1,"children":[]}]},{"name":"IMemoryStore.ts","total_count":5,"children":[{"name":".clear()","total_count":1,"children":[]},{"name":".delete()","total_count":1,"children":[]},{"name":".get()","total_count":1,"children":[]},{"name":".set()","total_count":1,"children":[]},{"name":"IMemoryStore","total_count":1,"children":[]}]},{"name":"IPlugin.ts","total_count":4,"children":[{"name":".getIntents()","total_count":1,"children":[]},{"name":".planIntent()","total_count":1,"children":[]},{"name":"IAction","total_count":1,"children":[]},{"name":"IPlugin","total_count":1,"children":[]}]},{"name":"ISpeechProviders.ts","total_count":12,"children":[{"name":".speak()","total_count":1,"children":[]},{"name":".startListening()","total_count":1,"children":[]},{"name":".startListening()","total_count":1,"children":[]},{"name":".startTranscription()","total_count":1,"children":[]},{"name":".stop()","total_count":1,"children":[]},{"name":".stopListening()","total_count":1,"children":[]},{"name":".stopListening()","total_count":1,"children":[]},{"name":".stopTranscription()","total_count":1,"children":[]},{"name":"IAudioProvider","total_count":1,"children":[]},{"name":"ISTTProvider","total_count":1,"children":[]},{"name":"ITTSProvider","total_count":1,"children":[]},{"name":"IWakeWordEngine","total_count":1,"children":[]}]},{"name":"IVisionProviders.ts","total_count":2,"children":[{"name":".analyzeImage()","total_count":1,"children":[]},{"name":"IVisionAnalyzer","total_count":1,"children":[]}]}]},{"name":"Models","total_count":42,"children":[{"name":"Events","total_count":30,"children":[{"name":"SystemEvents.ts","total_count":30,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":"ActionCompletedEvent","total_count":1,"children":[]},{"name":"ActionRequestedEvent","total_count":1,"children":[]},{"name":"AudioSessionEndedEvent","total_count":1,"children":[]},{"name":"AudioSessionStartedEvent","total_count":1,"children":[]},{"name":"ContextUpdatedEvent","total_count":1,"children":[]},{"name":"IntentRecognizedEvent","total_count":1,"children":[]},{"name":"MemoryStoredEvent","total_count":1,"children":[]},{"name":"ParseErrorEvent","total_count":1,"children":[]},{"name":"PreferenceChangedEvent","total_count":1,"children":[]},{"name":"SpeakResponseEvent","total_count":1,"children":[]},{"name":"SystemErrorEvent","total_count":1,"children":[]},{"name":"TaskFailedEvent","total_count":1,"children":[]},{"name":"UserInputReceivedEvent","total_count":1,"children":[]},{"name":"VisualDataReceivedEvent","total_count":1,"children":[]},{"name":"WakeWordDetectedEvent","total_count":1,"children":[]}]}]},{"name":"Intents","total_count":8,"children":[{"name":"BaseIntent.ts","total_count":2,"children":[{"name":".match()","total_count":1,"children":[]},{"name":"IBaseIntent","total_count":1,"children":[]}]},{"name":"SystemIntents.ts","total_count":6,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".match()","total_count":1,"children":[]},{"name":".match()","total_count":1,"children":[]},{"name":"GreetingIntent","total_count":1,"children":[]},{"name":"UnknownIntent","total_count":1,"children":[]}]}]},{"name":"Tasks","total_count":4,"children":[{"name":"TaskPlan.ts","total_count":4,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".getNextAction()","total_count":1,"children":[]},{"name":".isComplete()","total_count":1,"children":[]},{"name":"TaskPlan","total_count":1,"children":[]}]}]}]}]},{"name":"Tests","total_count":24,"children":[{"name":"androidHost.test.ts","total_count":4,"children":[{"name":"assert()","total_count":1,"children":[]},{"name":"host","total_count":1,"children":[]},{"name":"invokedHandlers","total_count":1,"children":[]},{"name":"outboundEvents","total_count":1,"children":[]}]},{"name":"androidTextCommandController.test.ts","total_count":3,"children":[{"name":"assert()","total_count":1,"children":[]},{"name":"controller","total_count":1,"children":[]},{"name":"unsubscribe","total_count":1,"children":[]}]},{"name":"androidTTSProvider.test.ts","total_count":3,"children":[{"name":"assert()","total_count":1,"children":[]},{"name":"host","total_count":1,"children":[]},{"name":"ttsRequests","total_count":1,"children":[]}]},{"name":"integration.test.ts","total_count":14,"children":[{"name":"actionEngine","total_count":1,"children":[]},{"name":"assert()","total_count":1,"children":[]},{"name":"commandParser","total_count":1,"children":[]},{"name":"contextEngine","total_count":1,"children":[]},{"name":"conversationManager","total_count":1,"children":[]},{"name":"errorHandler","total_count":1,"children":[]},{"name":"eventBus","total_count":1,"children":[]},{"name":"intentEngine","total_count":1,"children":[]},{"name":"osActionsReceived","total_count":1,"children":[]},{"name":"planner","total_count":1,"children":[]},{"name":"pluginManager","total_count":1,"children":[]},{"name":"recognizedIntents","total_count":1,"children":[]},{"name":"spokenTexts","total_count":1,"children":[]},{"name":"taskManager","total_count":1,"children":[]}]}]},{"name":"tsconfig.json","total_count":25,"children":[{"name":"compilerOptions","total_count":1,"children":[]},{"name":"Core/**/*.ts","total_count":1,"children":[]},{"name":"declaration","total_count":1,"children":[]},{"name":"declarationMap","total_count":1,"children":[]},{"name":"dist","total_count":1,"children":[]},{"name":"exclude","total_count":1,"children":[]},{"name":"include","total_count":1,"children":[]},{"name":"isolatedModules","total_count":1,"children":[]},{"name":"module","total_count":1,"children":[]},{"name":"moduleDetection","total_count":1,"children":[]},{"name":"node","total_count":1,"children":[]},{"name":"node_modules","total_count":1,"children":[]},{"name":"noUncheckedIndexedAccess","total_count":1,"children":[]},{"name":"outDir","total_count":1,"children":[]},{"name":"Platform/**/*.ts","total_count":1,"children":[]},{"name":"Plugins/**/*.ts","total_count":1,"children":[]},{"name":"rootDir","total_count":1,"children":[]},{"name":"Shared/**/*.ts","total_count":1,"children":[]},{"name":"skipLibCheck","total_count":1,"children":[]},{"name":"sourceMap","total_count":1,"children":[]},{"name":"strict","total_count":1,"children":[]},{"name":"target","total_count":1,"children":[]},{"name":"testPhase*.ts","total_count":1,"children":[]},{"name":"Tests/**/*.ts","total_count":1,"children":[]},{"name":"types","total_count":1,"children":[]}]}]};
+
+    function transformData(jsonData) {
+        // Helper function to recursively build the children structure
+        function processNode(node, parentL1StageName) {
+            let displayName = node.name;
+            // Append total_count if it exists and is not already in the name
+            if (node.total_count !== undefined) {
+                if (!/\(Total Count: \d+\)$/.test(displayName)) {
+                    displayName += ` (Total Count: ${node.total_count})`;
+                }
+            }
+
+            const newNode = { name: displayName };
+
+            if (parentL1StageName === "Root") {
+                 newNode.originalStageName = node.name;
+            } else {
+                newNode.originalStageName = parentL1StageName;
+            }
+
+            if (node.children && node.children.length > 0) {
+                const stageNameToPass = (parentL1StageName === "Root") ? node.name : parentL1StageName;
+                newNode.children = node.children.map(child => processNode(child, stageNameToPass));
+            }
+
+            return newNode;
+        }
+
+        let rootDisplayName = jsonData.name;
+        if (jsonData.total_count !== undefined && !/\(Total Count: \d+\)$/.test(rootDisplayName)) {
+            rootDisplayName += ` (Total Count: ${jsonData.total_count})`;
+        }
+
+        return {
+            name: rootDisplayName,
+            originalStageName: "Root",
+            children: (jsonData.children || []).map(child => processNode(child, "Root"))
+        };
+    }
+
+    const treeData = transformData(initialJsonData);
+
+    // Auto-populated phaseColors: every depth-1 child of the root gets
+    // a stable colour from a bigger palette so all top-level dirs are
+    // distinguishable.
+    const PALETTE = [
+      ["#3498DB","#2980B9","#AED6F1"], ["#2ECC71","#27AE60","#A9DFBF"],
+      ["#E74C3C","#C0392B","#F5B7B1"], ["#9B59B6","#8E44AD","#D7BDE2"],
+      ["#F39C12","#D68910","#FAD7A0"], ["#1ABC9C","#117864","#A2D9CE"],
+      ["#34495E","#1B2631","#ABB2B9"], ["#E67E22","#BA4A00","#F5CBA7"],
+      ["#16A085","#0E6655","#A2D9CE"], ["#D35400","#A04000","#EDBB99"],
+      ["#7F8C8D","#566573","#D5DBDB"], ["#C0392B","#7B241C","#F5B7B1"],
+      ["#2E86C1","#1B4F72","#A9CCE3"], ["#28B463","#196F3D","#A9DFBF"],
+      ["#AF7AC5","#6C3483","#D2B4DE"],
+    ];
+    const phaseColors = { "Root": { fill: "#4A4A4A", stroke: "#333333", collapsedFill: "#6C757D" },
+                          "Default": { fill: "#BDC3C7", stroke: "#95A5A6", collapsedFill: "#ECF0F1" } };
+    (initialJsonData.children || []).forEach((c, i) => {
+      const pal = PALETTE[i % PALETTE.length];
+      phaseColors[c.name] = { fill: pal[0], stroke: pal[1], collapsedFill: pal[2] };
+    });
+
+    const levelSpecificPalettes = {
+      0: { fill: "#4A4A4A", stroke: "#333333", collapsedFill: "#6C757D" },
+      2: { fill: "#6ab04c", stroke: "#508a38", collapsedFill: "#a3d391" },
+      3: { fill: "#f0932b", stroke: "#d0730f", collapsedFill: "#f6c07e" },
+      4: { fill: "#be2edd", stroke: "#a01cb3", collapsedFill: "#e08bf2" },
+      5: { fill: "#00a8ff", stroke: "#007ac1", collapsedFill: "#74d2ff" },
+      6: { fill: "#e55039", stroke: "#c23620", collapsedFill: "#f09a8d" },
+      default: { fill: "#747d8c", stroke: "#57606f", collapsedFill: "#a4b0be" }
+    };
+
+    const svgElement = d3.select("#tree-svg");
+    const initialSvgWidth = +svgElement.attr("width");
+    const initialSvgHeight = +svgElement.attr("height");
+    const margin = { top: 40, right: 120, bottom: 80, left: 450 };
+    let width = initialSvgWidth - margin.left - margin.right;
+    let height = initialSvgHeight - margin.top - margin.bottom;
+    const duration = 500;
+    let nodeCounter = 0;
+    const g = svgElement.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    const treemap = d3.tree().nodeSize([40, 0]);
+    let rootNode = d3.hierarchy(treeData, d => d.children);
+    rootNode.x0 = 0;
+    rootNode.y0 = 0;
+
+    if (rootNode.children) {
+      rootNode.children.forEach(d_child => {
+        if (d_child.children) { collapseBranch(d_child); }
+      });
+    }
+    updateTree(rootNode);
+
+    function collapseBranch(d) { if (d.children) { d._children = d.children; d._children.forEach(collapseBranch); d.children = null; } }
+    function expandBranch(d) { if (d._children) { d.children = d._children; d._children = null; } if (d.children) { d.children.forEach(expandBranch); } }
+    window.expandAll = () => { expandBranch(rootNode); updateTree(rootNode); };
+    window.collapseAll = () => { if (rootNode.children) { rootNode.children.forEach(collapseBranch); } updateTree(rootNode); };
+    window.resetView = () => { if (rootNode.children) { rootNode.children.forEach(d_child => { if (d_child.children || d_child._children) { collapseBranch(d_child); } }); } if (rootNode._children && !rootNode.children) { rootNode.children = rootNode._children; rootNode._children = null; } updateTree(rootNode); };
+
+    function updateTree(source) {
+      const treeLayoutData = treemap(rootNode);
+      let nodes = treeLayoutData.descendants();
+      let links = treeLayoutData.descendants().slice(1);
+
+      let minX = 0;
+      let maxX = 0;
+      if (nodes.length > 0) {
+        minX = d3.min(nodes, d => d.x);
+        maxX = d3.max(nodes, d => d.x);
+      }
+
+      let neededHeight = Math.max(initialSvgHeight, maxX - minX + margin.top + margin.bottom + 100);
+      svgElement.transition().duration(duration / 2).attr("height", neededHeight);
+      g.transition().duration(duration / 2).attr("transform", `translate(${margin.left},${margin.top - minX + 40})`);
+
+      nodes.forEach(d => { d.y = d.depth * 400; }); // Adjust horizontal separation if needed
+
+      const node = g.selectAll('g.node').data(nodes, d => d.id || (d.id = ++nodeCounter));
+      const nodeEnter = node.enter().append('g')
+        .attr('class', d => "node" + (d.children || d._children ? " node--internal" : " node--leaf") + (d._children ? " _children" : ""))
+        .attr('transform', d => `translate(${source.y0},${source.x0})`)
+        .on('click', (event, d) => { if (d.children) { d._children = d.children; d.children = null; } else if (d._children) { d.children = d._children; d._children = null; } updateTree(d); })
+        .style('cursor', d => (d.children || d._children) ? 'pointer' : 'default');
+
+      nodeEnter.append('circle').attr('r', 1e-6);
+
+      nodeEnter.append('text')
+        .attr('dy', '.35em')
+        .attr('x', d => d.children || d._children ? -14 : 14)
+        .attr('text-anchor', d => d.children || d._children ? 'end' : 'start')
+        .style("fill-opacity", 1e-6)
+        .call(wrapText, 380);
+
+      const nodeUpdate = nodeEnter.merge(node);
+      nodeUpdate.transition().duration(duration)
+        .attr('transform', d => `translate(${d.y},${d.x})`)
+        .attr('class', d => "node" + (d.children ? " node--internal" : " node--leaf") + (d._children ? " node--internal _children" : ""));
+
+      nodeUpdate.select('circle').attr('r', 8.5)
+        .style('fill', d => {
+            let palette;
+            if (d.depth === 0) {
+                palette = levelSpecificPalettes[0];
+            } else if (d.depth === 1) {
+                palette = phaseColors[d.data.originalStageName] || phaseColors.Default;
+            } else {
+                palette = levelSpecificPalettes[d.depth] || levelSpecificPalettes.default;
+            }
+            if (d._children) return palette.collapsedFill;
+            if (d.children) return palette.fill;
+            return "#fff";
+        })
+        .style('stroke', d => {
+            let palette;
+            if (d.depth === 0) {
+                palette = levelSpecificPalettes[0];
+            } else if (d.depth === 1) {
+                palette = phaseColors[d.data.originalStageName] || phaseColors.Default;
+            } else {
+                palette = levelSpecificPalettes[d.depth] || levelSpecificPalettes.default;
+            }
+            return palette.stroke;
+        });
+      nodeUpdate.select('text').style("fill-opacity", 1).call(wrapText, 380);
+
+      const nodeExit = node.exit().transition().duration(duration).attr('transform', d => `translate(${source.y},${source.x})`).remove();
+      nodeExit.select('circle').attr('r', 1e-6);
+      nodeExit.select('text').style('fill-opacity', 1e-6);
+
+      const link = g.selectAll('path.link').data(links, d => d.id);
+      const linkEnter = link.enter().insert('path', "g").attr('class', 'link').attr('d', d => { const o = { x: source.x0, y: source.y0 }; return diagonal(o, o); });
+
+      linkEnter.merge(link).transition().duration(duration).attr('d', d => diagonal(d, d.parent))
+        .style('stroke', d => {
+            const sourceNode = d.parent;
+            if (!sourceNode) return phaseColors.Default.stroke;
+            const l1AncestorName = sourceNode.data.originalStageName;
+            const colorPalette = phaseColors[l1AncestorName] || phaseColors.Default;
+            return colorPalette.stroke;
+        });
+      link.exit().transition().duration(duration).attr('d', d => { const o = { x: source.x, y: source.y }; return diagonal(o, o); }).remove();
+      nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
+    }
+
+    function diagonal(s, d) { return `M ${s.y} ${s.x} C ${(s.y + d.y) / 2} ${s.x}, ${(s.y + d.y) / 2} ${d.x}, ${d.y} ${d.x}`; }
+
+    function wrapText(textElements, maxWidth) {
+        const textPartColors = {
+            name: '#343a40',
+            count: '#0056b3'
+        };
+        const countRegex = /(\s\(Total Count: \d+\))$/;
+
+        textElements.each(function () {
+            const textD3 = d3.select(this);
+            const originalNodeText = textD3.datum().data.name;
+            const x = parseFloat(textD3.attr("x") || 0);
+            const initialDy = textD3.attr("dy");
+            const textAnchor = textD3.attr("text-anchor");
+            const lineHeight = 1.1;
+
+            textD3.text(null);
+
+            let namePart = originalNodeText;
+            let countPartText = "";
+
+            const countMatch = originalNodeText.match(countRegex);
+            if (countMatch && originalNodeText.endsWith(countMatch[0])) {
+                namePart = originalNodeText.substring(0, originalNodeText.length - countMatch[0].length).trim();
+                countPartText = countMatch[0].trim();
+            }
+
+            const tokens = [];
+            namePart.split(/\s+/).filter(Boolean).forEach(word => {
+                tokens.push({ text: word, type: 'name' });
+            });
+            if (countPartText) {
+                tokens.push({ text: countPartText, type: 'count' });
+            }
+
+            if (tokens.length === 0 && originalNodeText) {
+                tokens.push({ text: originalNodeText, type: 'name' });
+            }
+
+            let currentTspan = textD3.append("tspan").attr("x", x).attr("dy", initialDy);
+            if (textAnchor === "end") currentTspan.attr("text-anchor", "end");
+
+            let lineTokens = [];
+
+            for (let i = 0; i < tokens.length; i++) {
+                const tokenObj = tokens[i];
+
+                lineTokens.push(tokenObj);
+                currentTspan.text(lineTokens.map(t => t.text).join(" "));
+
+                if (currentTspan.node().getComputedTextLength() > maxWidth && lineTokens.length > 1) {
+                    lineTokens.pop();
+
+                    currentTspan.text(null);
+                    lineTokens.forEach((prevToken, idx) => {
+                        currentTspan.append("tspan")
+                            .text((idx > 0 ? " " : "") + prevToken.text)
+                            .style("fill", textPartColors[prevToken.type] || textPartColors.name)
+                            .style("font-weight", prevToken.type === 'count' ? "bold" : "normal");
+                    });
+
+                    lineTokens = [tokenObj];
+                    currentTspan = textD3.append("tspan").attr("x", x).attr("dy", lineHeight + "em");
+                    if (textAnchor === "end") currentTspan.attr("text-anchor", "end");
+                }
+            }
+
+            currentTspan.text(null);
+            lineTokens.forEach((token, idx) => {
+                currentTspan.append("tspan")
+                    .text((idx > 0 ? " " : "") + token.text)
+                    .style("fill", textPartColors[token.type] || textPartColors.name)
+                    .style("font-weight", token.type === 'count' ? "bold" : "normal");
+            });
+
+            if (textD3.selectAll("tspan > tspan").empty() && textD3.select("tspan").text().length === 0 && originalNodeText) {
+                let t = textD3.select("tspan");
+                let displayText = originalNodeText;
+                t.text(displayText).style("fill", textPartColors.name);
+                if (t.node() && t.node().getComputedTextLength() > maxWidth && displayText.length > 20) {
+                    let estimatedChars = Math.floor(maxWidth / (t.node().getComputedTextLength()/displayText.length) );
+                    displayText = displayText.substring(0, Math.max(0, estimatedChars - 3)) + "...";
+                    t.text(displayText);
+                }
+            }
+        });
+    }
+  </script>
+</body>
+</html>
