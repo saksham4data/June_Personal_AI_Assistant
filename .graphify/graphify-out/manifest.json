@@ -18,10 +18,10 @@
     "semantic_hash": "2f660cb173418d82662c0eae7ca56825"
   },
   "Core/Conversation/ConversationManager.ts": {
-    "mtime": 1784907229.7101216,
-    "seen": 1787742940.1401894,
-    "ast_hash": "5430a43bb672a471598c894c6709aed7",
-    "semantic_hash": "5430a43bb672a471598c894c6709aed7"
+    "mtime": 1788276181.8682294,
+    "seen": 1788276454.492104,
+    "ast_hash": "3fd0d3d133d4694928ab294a981acc2a",
+    "semantic_hash": "3fd0d3d133d4694928ab294a981acc2a"
   },
   "Core/ErrorHandler/ErrorHandler.ts": {
     "mtime": 1784907127.7844596,
@@ -42,10 +42,10 @@
     "semantic_hash": "9d10feec8a3e903cfbc1cc9fc496c871"
   },
   "Core/JuneRuntime.ts": {
-    "mtime": 1787690424.215161,
-    "seen": 1787742940.1401954,
-    "ast_hash": "95c0a585f896774556564a2d09fe2968",
-    "semantic_hash": "95c0a585f896774556564a2d09fe2968"
+    "mtime": 1788276224.5542424,
+    "seen": 1788276454.4927216,
+    "ast_hash": "8b86a55e46c77501d258f2fc8ffcfbe6",
+    "semantic_hash": "8b86a55e46c77501d258f2fc8ffcfbe6"
   },
   "Core/Memory/PersistentMemory.ts": {
     "mtime": 1784907209.411095,
@@ -282,10 +282,10 @@
     "semantic_hash": "59ff972690f9b7111c69beef63a2454c"
   },
   "Tests/integration.test.ts": {
-    "mtime": 1787693574.7437215,
-    "seen": 1787742940.140254,
-    "ast_hash": "ef04fce70f169f85c29880ddb5fe722c",
-    "semantic_hash": "ef04fce70f169f85c29880ddb5fe722c"
+    "mtime": 1788276279.7301884,
+    "seen": 1788276454.5023968,
+    "ast_hash": "e1be65a3bbded1cc6e045a75de62af77",
+    "semantic_hash": "e1be65a3bbded1cc6e045a75de62af77"
   },
   "package.json": {
     "mtime": 1785859388.865595,
@@ -298,5 +298,23 @@
     "seen": 1787742940.140257,
     "ast_hash": "b70f14d01ea92d4f635d094ee25dbbe4",
     "semantic_hash": "b70f14d01ea92d4f635d094ee25dbbe4"
+  },
+  "Core/Intelligence/LLMEngine.ts": {
+    "mtime": 1788276093.496408,
+    "seen": 1788276454.4924648,
+    "ast_hash": "d007e204b3ede8314a0cff4505084003",
+    "semantic_hash": "d007e204b3ede8314a0cff4505084003"
+  },
+  "Plugins/LLM/MockLLMProvider.ts": {
+    "mtime": 1788276236.9141302,
+    "seen": 1788276454.49848,
+    "ast_hash": "a3c3d15a90d95ef631b41d57ec956a9f",
+    "semantic_hash": "a3c3d15a90d95ef631b41d57ec956a9f"
+  },
+  "Shared/Interfaces/ILLMProvider.ts": {
+    "mtime": 1788276076.1697166,
+    "seen": 1788276454.4996514,
+    "ast_hash": "4a7fcfb6a492e238a266d509e0ce3e87",
+    "semantic_hash": "4a7fcfb6a492e238a266d509e0ce3e87"
   }
 }

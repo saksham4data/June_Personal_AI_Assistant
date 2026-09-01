@@ -43,6 +43,15 @@ export class AppsPlugin implements IPlugin {
                 name: "OpenAppIntent",
                 confidence: 1.0,
                 parameters: {},
+                llmExecutable: true,
+                llmDescription: "Opens or launches an application.",
+                parametersSchema: {
+                    type: "object",
+                    properties: {
+                        app: { type: "string", description: "The name of the app to open (e.g., spotify, youtube, maps)" }
+                    },
+                    required: ["app"]
+                },
                 match: (normalizedText: string) => {
                     // Guard: "start/play [media] on [app]" belongs to MediaPlugin.
                     if (MEDIA_CONTENT_BEFORE_ON.test(normalizedText)) {
@@ -68,6 +77,15 @@ export class AppsPlugin implements IPlugin {
                 name: "CloseAppIntent",
                 confidence: 1.0,
                 parameters: {},
+                llmExecutable: true,
+                llmDescription: "Closes or stops a running application.",
+                parametersSchema: {
+                    type: "object",
+                    properties: {
+                        app: { type: "string", description: "The name of the app to close" }
+                    },
+                    required: ["app"]
+                },
                 match: (normalizedText: string) => {
                     // Guard: "stop playing" and "stop [music/media/...]" belong to MediaPlugin.
                     if (/^stop\s+playing\b/.test(normalizedText)) {

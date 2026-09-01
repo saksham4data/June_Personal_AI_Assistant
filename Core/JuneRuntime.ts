@@ -21,12 +21,15 @@ import { SystemEventTypes } from "../Shared/Constants/EventTypes.js";
 import { IEventBus } from "../Shared/Interfaces/IEventBus.js";
 import { IPlugin } from "../Shared/Interfaces/IPlugin.js";
 import { ITTSProvider } from "../Shared/Interfaces/ISpeechProviders.js";
+import { ILLMProvider } from "../Shared/Interfaces/ILLMProvider.js";
+import { LLMEngine } from "./Intelligence/LLMEngine.js";
 import { SpeakResponseEvent, UserInputReceivedEvent } from "../Shared/Models/Events/SystemEvents.js";
 
 export interface JuneRuntimeOptions {
     dataDir?: string;
     plugins?: IPlugin[];
     ttsProvider?: ITTSProvider;
+    llmProvider?: ILLMProvider;
     onSpeakResponse?: (text: string) => void;
 }
 
@@ -34,6 +37,7 @@ export interface JuneRuntime {
     eventBus: IEventBus;
     commandParser: CommandParser;
     intentEngine: IntentEngine;
+    llmEngine: LLMEngine;
     conversationManager: ConversationManager;
     contextEngine: ContextEngine;
     actionEngine: ActionEngine;
@@ -58,7 +62,8 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
 
     const commandParser = new CommandParser();
     const intentEngine = new IntentEngine(eventBus);
-    const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine);
+    const llmEngine = new LLMEngine(eventBus, intentEngine, options.llmProvider);
+    const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine, llmEngine);
     const contextEngine = new ContextEngine(eventBus);
     const actionEngine = new ActionEngine(eventBus);
     const taskManager = new TaskManager(eventBus, actionEngine);
@@ -97,6 +102,7 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         eventBus,
         commandParser,
         intentEngine,
+        llmEngine,
         conversationManager,
         contextEngine,
         actionEngine,

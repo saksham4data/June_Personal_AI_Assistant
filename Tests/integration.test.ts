@@ -18,11 +18,13 @@ import { Planner } from "../Core/Planner/Planner.js";
 import { TaskManager } from "../Core/TaskManager/TaskManager.js";
 import { ActionEngine } from "../Core/ActionEngine/ActionEngine.js";
 import { ErrorHandler } from "../Core/ErrorHandler/ErrorHandler.js";
+import { LLMEngine } from "../Core/Intelligence/LLMEngine.js";
 import { AppsPlugin } from "../Plugins/Apps/AppsPlugin.js";
 import { CorePlugin } from "../Plugins/Core/CorePlugin.js";
 import { MediaPlugin } from "../Plugins/Media/MediaPlugin.js";
 import { TimePlugin } from "../Plugins/Time/TimePlugin.js";
 import { VisionPlugin } from "../Plugins/Vision/VisionPlugin.js";
+import { MockLLMProvider } from "../Plugins/LLM/MockLLMProvider.js";
 import { SystemEventTypes } from "../Shared/Constants/EventTypes.js";
 import {
     UserInputReceivedEvent,
@@ -59,7 +61,8 @@ eventBus.use((event, next) => {
 
 const commandParser = new CommandParser();
 const intentEngine = new IntentEngine(eventBus);
-const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine);
+const llmEngine = new LLMEngine(eventBus, intentEngine, new MockLLMProvider());
+const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine, llmEngine);
 const contextEngine = new ContextEngine(eventBus);
 const actionEngine = new ActionEngine(eventBus);
 const taskManager = new TaskManager(eventBus, actionEngine);

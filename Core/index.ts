@@ -1,9 +1,18 @@
 import { createJuneRuntime } from "./JuneRuntime.js";
+import { GeminiProvider } from "../Plugins/LLM/GeminiProvider.js";
 import * as readline from "readline";
 
 console.log("\n  June AI - Initializing...\n");
 
+const llmProvider = process.env.GEMINI_API_KEY ? new GeminiProvider(process.env.GEMINI_API_KEY, "gemini-3.5-flash") : undefined;
+if (llmProvider) {
+    console.log(`  [LLM] Connected to Gemini (gemini-3.5-flash)`);
+} else {
+    console.log(`  [LLM] No API key found. Running in offline/deterministic mode.`);
+}
+
 const runtime = createJuneRuntime({
+    llmProvider: llmProvider,
     onSpeakResponse: (text) => {
         console.log(`  [June]: ${text}`);
     },
