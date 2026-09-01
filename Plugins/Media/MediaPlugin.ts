@@ -35,6 +35,14 @@ export class MediaPlugin implements IPlugin {
                 name: "PlayMediaIntent",
                 confidence: 1.0,
                 parameters: {},
+                llmExecutable: true,
+                llmDescription: "Plays or resumes media, optionally targeting a specific app (e.g. play some music on spotify)",
+                parametersSchema: {
+                    type: "object",
+                    properties: {
+                        app: { type: "string", description: "Optional name of the app to play media on (e.g., spotify, youtube)" }
+                    }
+                },
                 match: (normalizedText: string) => {
                     // Pattern: "play/start [some] <content> [on <app>]"
                     // Captures optional app name after "on".
@@ -71,6 +79,9 @@ export class MediaPlugin implements IPlugin {
                 name: "PauseMediaIntent",
                 confidence: 1.0,
                 parameters: {},
+                llmExecutable: true,
+                llmDescription: "Pauses or stops the currently playing media.",
+                parametersSchema: { type: "object", properties: {} },
                 match: (normalizedText: string) => {
                     // Pattern: "stop [the] <media content word>"
                     // Examples: "stop the music", "stop media", "stop playing", "stop playback"
@@ -96,6 +107,9 @@ export class MediaPlugin implements IPlugin {
                 name: "NextTrackIntent",
                 confidence: 1.0,
                 parameters: {},
+                llmExecutable: true,
+                llmDescription: "Skips to the next song or media track.",
+                parametersSchema: { type: "object", properties: {} },
                 match: (normalizedText: string) => {
                     // Pattern: "next [song/track/music]", "skip [song/track/this song]"
                     // Examples: "next song", "next track", "skip song", "skip this track", "next"
@@ -109,6 +123,9 @@ export class MediaPlugin implements IPlugin {
                 name: "PreviousTrackIntent",
                 confidence: 1.0,
                 parameters: {},
+                llmExecutable: true,
+                llmDescription: "Goes back to the previous song or media track.",
+                parametersSchema: { type: "object", properties: {} },
                 match: (normalizedText: string) => {
                     // Pattern: "previous [song/track]", "prior track", "go back"
                     // Examples: "previous song", "previous track", "prev track", "go back"

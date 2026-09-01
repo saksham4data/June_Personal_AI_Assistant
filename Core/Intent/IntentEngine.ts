@@ -15,6 +15,10 @@ export class IntentEngine {
         this.registeredIntents.push(intent);
     }
 
+    public getLlmExecutableIntents(): IBaseIntent[] {
+        return this.registeredIntents.filter(intent => intent.llmExecutable);
+    }
+
     public determineIntent(parsedCommand: ParsedCommand): IBaseIntent {
         const { normalizedText } = parsedCommand;
         

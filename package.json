@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "build": "tsc",
-    "start": "npm run build && node dist/Core/index.js",
+    "start": "npm run build && node --env-file=.env dist/Core/index.js",
     "test": "npm run build && node dist/Tests/integration.test.js && node dist/Tests/androidHost.test.js && node dist/Tests/androidTextCommandController.test.js && node dist/Tests/androidTTSProvider.test.js",
     "clean": "rimraf dist"
   },
