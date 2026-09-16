@@ -3,6 +3,7 @@ import { IEventBus } from "../../Shared/Interfaces/IEventBus.js";
 import { IntentEngine } from "../Intent/IntentEngine.js";
 import { LLMDecision } from "../../Shared/Models/LLM/LLMDecision.js";
 import { IBaseIntent } from "../../Shared/Models/Intents/BaseIntent.js";
+import { EntityNormalizer } from "./EntityNormalizer.js";
 
 /**
  * The flat wire-format we request from Gemini via responseSchema.
@@ -54,6 +55,10 @@ export class LLMEngine {
 
     public isAvailable(): boolean {
         return this.provider !== undefined && this.provider.isReady();
+    }
+
+    public clearHistory(): void {
+        this.history = [];
     }
 
     /**
@@ -120,31 +125,23 @@ export class LLMEngine {
 
         const systemPrompt =
             `${this.BASE_SYSTEM_PROMPT}\n\n` +
-            `You must respond with a structured JSON object.\n\n` +
-            `EXECUTABLE INTENTS (use only these exact names):\n${intentDescriptions}\n` +
+            `You are a JSON router. Output ONLY valid JSON. Do not explain.\n\n` +
+            `EXECUTABLE INTENTS:\n${intentDescriptions}\n` +
             `DECISION RULES:\n` +
-            `1. If the user request clearly maps to one of the executable intents above, ` +
-            `set intentName to that intent exact name, populate intentParameters with ALL required ` +
-            `values extracted from the user message, and set responseText to "".\n` +
-            `2. For parameter extraction: always extract app names, song names, or other entity ` +
-            `values from the user's message. Never leave a required parameter empty.\n` +
-            `3. IMPORTANT - app launch vs media play: If the user says "[app name] chala do", ` +
-            `"[app name] khol do", "[app name] open kro", or "open/launch [app name]", ` +
-            `use OpenAppIntent with the app name as the parameter. ` +
-            `Use PlayMediaIntent only when the user specifically wants to play music/video content.\n` +
-            `4. For ALL other inputs - questions, general conversation, unsupported capabilities ` +
-            `(weather, calendar events, definitions, general knowledge, etc.) - set intentName to ` +
-            `"${CONVERSATION_SENTINEL}" and put your natural reply in responseText.\n` +
-            `5. NEVER use an executable intent for a conversational or unsupported request.\n` +
-            `6. NEVER invent an intentName not listed above.\n\n` +
+            `1. Map the request to an intent. Use "${CONVERSATION_SENTINEL}" if it's a question, chat, or unsupported.\n` +
+            `2. "music chala do", "play music", "gaane chala do" -> PlayMediaIntent.\n` +
+            `3. "open [app]", "[app] khol do", "[app] open kro" -> OpenAppIntent with app parameter.\n` +
+            `4. "what time is it", "waqt kya hua hai", "samay kya hai" -> GetTimeIntent.\n` +
+            `5. Never leave required parameters empty.\n\n` +
             `EXAMPLES:\n` +
-            `  User: "spotify khol do"              -> { "intentName": "OpenAppIntent", "intentParameters": {"app": "spotify"}, "responseText": "" }\n` +
-            `  User: "spotify chala do"             -> { "intentName": "OpenAppIntent", "intentParameters": {"app": "spotify"}, "responseText": "" }\n` +
-            `  User: "youtube open kro"             -> { "intentName": "OpenAppIntent", "intentParameters": {"app": "youtube"}, "responseText": "" }\n` +
-            `  User: "nhi ek kaam kro youtube open" -> { "intentName": "OpenAppIntent", "intentParameters": {"app": "youtube"}, "responseText": "" }\n` +
-            `  User: "play Starboy on Spotify"      -> { "intentName": "PlayMediaIntent", "intentParameters": {"app": "spotify"}, "responseText": "" }\n` +
-            `  User: "who are you?"                -> { "intentName": "${CONVERSATION_SENTINEL}", "intentParameters": {}, "responseText": "I am June, your personal AI assistant." }\n` +
-            `  User: "weather in Bareilly"         -> { "intentName": "${CONVERSATION_SENTINEL}", "intentParameters": {}, "responseText": "I dont have live weather data yet, but you can check a weather app." }`;
+            `User: "spotify khol do" -> {"intentName":"OpenAppIntent","responseText":"","intentParameters":{"app":"spotify"}}\n` +
+            `User: "music chala do" -> {"intentName":"PlayMediaIntent","responseText":"","intentParameters":{}}\n` +
+            `User: "kuch gaane chala do" -> {"intentName":"PlayMediaIntent","responseText":"","intentParameters":{}}\n` +
+            `User: "youtube open kro" -> {"intentName":"OpenAppIntent","responseText":"","intentParameters":{"app":"youtube"}}\n` +
+            `User: "what time is it" -> {"intentName":"GetTimeIntent","responseText":"","intentParameters":{}}\n` +
+            `User: "waqt kya hua hai" -> {"intentName":"GetTimeIntent","responseText":"","intentParameters":{}}\n` +
+            `User: "who are you?" -> {"intentName":"${CONVERSATION_SENTINEL}","responseText":"I am June, your personal AI assistant.","intentParameters":{}}\n` +
+            `User: "weather in Bareilly" -> {"intentName":"${CONVERSATION_SENTINEL}","responseText":"I dont have live weather data yet, but you can check a weather app.","intentParameters":{}}`;
 
         // ── 3. Maintain rolling conversation history ──────────────────────
         this.history.push({ role: "user", content: text });
@@ -200,6 +197,15 @@ export class LLMEngine {
         executableIntents: IBaseIntent[]
     ): LLMDecision {
         const { intentName, intentParameters, responseText } = wire;
+
+        // --- Lightweight Entity Normalization ---
+        if (intentParameters) {
+            for (const key of Object.keys(intentParameters)) {
+                if (typeof intentParameters[key] === 'string') {
+                    intentParameters[key] = EntityNormalizer.normalize(intentParameters[key]);
+                }
+            }
+        }
 
         // Sentinel or missing intentName -> conversation
         if (!intentName || intentName === CONVERSATION_SENTINEL) {

@@ -69,3 +69,5 @@ testPhase*.d.ts.map
 # Python virtual environment
 .venv/
 
+#Documentations
+Documentation/architecture
