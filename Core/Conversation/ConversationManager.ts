@@ -33,8 +33,17 @@ export class ConversationManager {
         const intent = this.intentEngine.determineIntent(parsedCommand);
         console.log(`[ConversationManager] Intent determined: ${intent.name}`);
 
-        // 3. Fallback to LLM if unknown
-        if (intent.name === "UnknownIntent" && this.llmEngine && this.llmEngine.isAvailable()) {
+        if (intent.name !== "UnknownIntent") {
+            this.eventBus.publish({
+                type: SystemEventTypes.IntentRecognized,
+                payload: {
+                    intentName: intent.name,
+                    parameters: intent.parameters || {},
+                    confidence: intent.confidence
+                },
+                timestamp: Date.now()
+            });
+        } else if (this.llmEngine && this.llmEngine.isAvailable()) {
             console.log(`[ConversationManager] Falling back to LLM for unknown intent.`);
             const decision = await this.llmEngine.handleUnknownInput(text);
             if (decision) {

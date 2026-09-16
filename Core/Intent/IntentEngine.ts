@@ -49,11 +49,6 @@ export class IntentEngine {
             }
         }
 
-        this.eventBus.publish(new IntentRecognizedEvent({
-            intentName: intent.name,
-            parameters: intent.parameters,
-            confidence: intent.confidence
-        }));
 
         return intent;
     }

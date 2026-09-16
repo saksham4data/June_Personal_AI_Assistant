@@ -222,7 +222,7 @@ setTimeout(() => {
     assert(!!greetingIntent, "Recognized 'hello' as GreetingIntent");
 
     const unknownIntent = recognizedIntents.find(i => i.intentName === "UnknownIntent");
-    assert(!!unknownIntent, "Recognized 'gibberish command' as UnknownIntent");
+    assert(!unknownIntent, "Should not publish UnknownIntent for 'gibberish command'");
 
     // CorePlugin response assertions
     assert(spokenTexts.some(t => t.includes("Hello")), "CorePlugin speaks a greeting for GreetingIntent");
