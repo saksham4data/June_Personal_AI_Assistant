@@ -1,4 +1,4 @@
-﻿import { IPlugin, IAction } from "../../Shared/Interfaces/IPlugin.js";
+import { IPlugin, IAction } from "../../Shared/Interfaces/IPlugin.js";
 import { IBaseIntent } from "../../Shared/Models/Intents/BaseIntent.js";
 
 /**
@@ -44,9 +44,8 @@ export class TimePlugin implements IPlugin {
 
     public planIntent(intent: IBaseIntent): IAction[] | undefined {
         if (intent.name === "GetTimeIntent") {
-            const currentTime = new Date().toLocaleTimeString();
             return [
-                { actionName: "SpeakAction", parameters: { text: `The current time is ${currentTime}` } }
+                { actionName: "SpeakAction", parameters: { text: "The current time is {{CURRENT_TIME}}" } }
             ];
         }
         return undefined;

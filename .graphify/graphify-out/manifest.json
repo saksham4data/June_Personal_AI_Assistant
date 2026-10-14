@@ -1,9 +1,9 @@
 {
   "Core/ActionEngine/ActionEngine.ts": {
-    "mtime": 1784907341.7491536,
-    "seen": 1787742940.1401784,
-    "ast_hash": "a3a7659200cdc7de6d5e4cf8a5877aa3",
-    "semantic_hash": "a3a7659200cdc7de6d5e4cf8a5877aa3"
+    "mtime": 1791977266.5560603,
+    "seen": 1791977611.0827112,
+    "ast_hash": "a39a50c270e6834c4880219c8217e757",
+    "semantic_hash": "a39a50c270e6834c4880219c8217e757"
   },
   "Core/Context/ContextEngine.ts": {
     "mtime": 1784907238.512851,
@@ -18,10 +18,10 @@
     "semantic_hash": "2f660cb173418d82662c0eae7ca56825"
   },
   "Core/Conversation/ConversationManager.ts": {
-    "mtime": 1788276181.8682294,
-    "seen": 1788276454.492104,
-    "ast_hash": "3fd0d3d133d4694928ab294a981acc2a",
-    "semantic_hash": "3fd0d3d133d4694928ab294a981acc2a"
+    "mtime": 1791977238.4310427,
+    "seen": 1791977611.0833714,
+    "ast_hash": "2af96d825f314718ee3e0693759ce4a7",
+    "semantic_hash": "2af96d825f314718ee3e0693759ce4a7"
   },
   "Core/ErrorHandler/ErrorHandler.ts": {
     "mtime": 1784907127.7844596,
@@ -30,22 +30,22 @@
     "semantic_hash": "0e927dec260d02ab167dd9e2aa059ff1"
   },
   "Core/EventBus/EventBus.ts": {
-    "mtime": 1784907109.068176,
-    "seen": 1787742940.140192,
-    "ast_hash": "188e0b85f0ea2d4a89704c0ad5825fd7",
-    "semantic_hash": "188e0b85f0ea2d4a89704c0ad5825fd7"
+    "mtime": 1791977332.55164,
+    "seen": 1791977611.0836306,
+    "ast_hash": "8d6e2dc60481fe39757674f72ebc81f0",
+    "semantic_hash": "8d6e2dc60481fe39757674f72ebc81f0"
   },
   "Core/Intent/IntentEngine.ts": {
-    "mtime": 1786378461.1477983,
-    "seen": 1787742940.140194,
-    "ast_hash": "9d10feec8a3e903cfbc1cc9fc496c871",
-    "semantic_hash": "9d10feec8a3e903cfbc1cc9fc496c871"
+    "mtime": 1789587869.1128018,
+    "seen": 1791976656.8909438,
+    "ast_hash": "cae0d8edd1f2179ca1cd84b6d3e84789",
+    "semantic_hash": "cae0d8edd1f2179ca1cd84b6d3e84789"
   },
   "Core/JuneRuntime.ts": {
-    "mtime": 1788276224.5542424,
-    "seen": 1788276454.4927216,
-    "ast_hash": "8b86a55e46c77501d258f2fc8ffcfbe6",
-    "semantic_hash": "8b86a55e46c77501d258f2fc8ffcfbe6"
+    "mtime": 1791977489.141471,
+    "seen": 1791977611.084403,
+    "ast_hash": "729ed7903393721218a384a9d01a974e",
+    "semantic_hash": "729ed7903393721218a384a9d01a974e"
   },
   "Core/Memory/PersistentMemory.ts": {
     "mtime": 1784907209.411095,
@@ -108,10 +108,10 @@
     "semantic_hash": "e2be5129dfd5191776cabbbaa5d30509"
   },
   "Core/TaskManager/TaskManager.ts": {
-    "mtime": 1784907263.6945076,
-    "seen": 1787742940.1402118,
-    "ast_hash": "bce9d0f4db880bb811895dfee25db05e",
-    "semantic_hash": "bce9d0f4db880bb811895dfee25db05e"
+    "mtime": 1791977193.0614886,
+    "seen": 1791977611.08714,
+    "ast_hash": "d5a461a18e7c2b215cb7bf38c8228277",
+    "semantic_hash": "d5a461a18e7c2b215cb7bf38c8228277"
   },
   "Core/Vision/VisionEngine.ts": {
     "mtime": 1784907314.6523502,
@@ -120,10 +120,10 @@
     "semantic_hash": "84a86622784a15fa9f4c84659820a240"
   },
   "Core/index.ts": {
-    "mtime": 1785858217.963765,
-    "seen": 1787742940.140214,
-    "ast_hash": "b146baae2bdd1879d297ab6202e377e5",
-    "semantic_hash": "b146baae2bdd1879d297ab6202e377e5"
+    "mtime": 1791977296.4589689,
+    "seen": 1791977611.087407,
+    "ast_hash": "a6a0501ddb5d5feb21249d2b533a5115",
+    "semantic_hash": "a6a0501ddb5d5feb21249d2b533a5115"
   },
   "Platform/Android/AndroidActionHandler.ts": {
     "mtime": 1787692731.029005,
@@ -144,10 +144,10 @@
     "semantic_hash": "3aaa054d9ecae14559c5b8b00c35da73"
   },
   "Platform/Android/AndroidHost.ts": {
-    "mtime": 1787692745.81241,
-    "seen": 1787742940.14022,
-    "ast_hash": "07e7c14790e5bdbc6a0466fb790f159b",
-    "semantic_hash": "07e7c14790e5bdbc6a0466fb790f159b"
+    "mtime": 1791977568.7601125,
+    "seen": 1791977611.0882332,
+    "ast_hash": "f4904e01a415f88e9cad485937b3e35a",
+    "semantic_hash": "f4904e01a415f88e9cad485937b3e35a"
   },
   "Platform/Android/AndroidTTSProvider.ts": {
     "mtime": 1785859388.840736,
@@ -162,16 +162,16 @@
     "semantic_hash": "457b478ffeaa54b161ed22ab44fa2a1c"
   },
   "Platform/Windows/WindowsAdapter.ts": {
-    "mtime": 1784907189.8619568,
-    "seen": 1787742940.1402245,
-    "ast_hash": "c22117457a0f5eb1071b06cddea73526",
-    "semantic_hash": "c22117457a0f5eb1071b06cddea73526"
+    "mtime": 1791976952.7489905,
+    "seen": 1791977611.0888016,
+    "ast_hash": "a3f70f43b757f4c12614227c0345f983",
+    "semantic_hash": "a3f70f43b757f4c12614227c0345f983"
   },
   "Plugins/Apps/AppsPlugin.ts": {
-    "mtime": 1787692628.6213048,
-    "seen": 1787742940.1402264,
-    "ast_hash": "a11c74ae85ce66c22bb5fd4d75ee65bf",
-    "semantic_hash": "a11c74ae85ce66c22bb5fd4d75ee65bf"
+    "mtime": 1788279412.5360227,
+    "seen": 1791976656.8969774,
+    "ast_hash": "fa1ec4cb88834092b3923441e30bc1a2",
+    "semantic_hash": "fa1ec4cb88834092b3923441e30bc1a2"
   },
   "Plugins/Core/CorePlugin.ts": {
     "mtime": 1787690484.1935513,
@@ -180,16 +180,16 @@
     "semantic_hash": "4ad36b8addc38976a147957d5029d9bf"
   },
   "Plugins/Media/MediaPlugin.ts": {
-    "mtime": 1787693387.7452629,
-    "seen": 1787742940.1402287,
-    "ast_hash": "c558537d593aecab243401916c1793d5",
-    "semantic_hash": "c558537d593aecab243401916c1793d5"
+    "mtime": 1788279414.668671,
+    "seen": 1791976656.8975642,
+    "ast_hash": "94577f01bef43003dbc0a39ae4ab3858",
+    "semantic_hash": "94577f01bef43003dbc0a39ae4ab3858"
   },
   "Plugins/Time/TimePlugin.ts": {
-    "mtime": 1786378379.535567,
-    "seen": 1787742940.1402304,
-    "ast_hash": "a5123af1c0d08565a906d74fb014d36a",
-    "semantic_hash": "a5123af1c0d08565a906d74fb014d36a"
+    "mtime": 1791977252.079603,
+    "seen": 1791977611.0904958,
+    "ast_hash": "7c63cba1cc34009e17500557321d77c0",
+    "semantic_hash": "7c63cba1cc34009e17500557321d77c0"
   },
   "Plugins/Vision/VisionPlugin.ts": {
     "mtime": 1786378387.5356388,
@@ -204,10 +204,10 @@
     "semantic_hash": "13886f800d625cf692874584f85b12ae"
   },
   "Shared/Interfaces/IEventBus.ts": {
-    "mtime": 1784905972.8981564,
-    "seen": 1787742940.1402345,
-    "ast_hash": "609644ab0ec7c681c4240a3cd9c0b1ab",
-    "semantic_hash": "609644ab0ec7c681c4240a3cd9c0b1ab"
+    "mtime": 1791977323.1580267,
+    "seen": 1791977611.091048,
+    "ast_hash": "e9bb33f95b800c6b5ae659c74ce87c86",
+    "semantic_hash": "e9bb33f95b800c6b5ae659c74ce87c86"
   },
   "Shared/Interfaces/ILifecycle.ts": {
     "mtime": 1784906762.6653314,
@@ -246,10 +246,10 @@
     "semantic_hash": "bf594249546c6e28d5521d5466ef932c"
   },
   "Shared/Models/Intents/BaseIntent.ts": {
-    "mtime": 1786378350.4698162,
-    "seen": 1787742940.1402438,
-    "ast_hash": "8d1d20b688af6d734c1e769fbb84710e",
-    "semantic_hash": "8d1d20b688af6d734c1e769fbb84710e"
+    "mtime": 1788279387.1833937,
+    "seen": 1791976656.9002733,
+    "ast_hash": "708e5663cb7c92f5549f6d507ea4f17d",
+    "semantic_hash": "708e5663cb7c92f5549f6d507ea4f17d"
   },
   "Shared/Models/Intents/SystemIntents.ts": {
     "mtime": 1787693593.882382,
@@ -264,34 +264,34 @@
     "semantic_hash": "dcf5a596b7a02ea51e653b9b512eda8e"
   },
   "Tests/androidHost.test.ts": {
-    "mtime": 1787693564.3071575,
-    "seen": 1787742940.1402488,
-    "ast_hash": "f351ad2d78effb1262b69a502a8a65a4",
-    "semantic_hash": "f351ad2d78effb1262b69a502a8a65a4"
+    "mtime": 1791976784.6588426,
+    "seen": 1791977611.0941043,
+    "ast_hash": "bc6d1641fe254689c21cdf436f35047e",
+    "semantic_hash": "bc6d1641fe254689c21cdf436f35047e"
   },
   "Tests/androidTTSProvider.test.ts": {
-    "mtime": 1785859388.865595,
-    "seen": 1787742940.1402504,
-    "ast_hash": "f8ea64b4b367f6acd4c11ac261f54c19",
-    "semantic_hash": "f8ea64b4b367f6acd4c11ac261f54c19"
+    "mtime": 1791976756.1698086,
+    "seen": 1791977611.0941074,
+    "ast_hash": "af8cfa6d08ca998dfa7daac3e5c11399",
+    "semantic_hash": "af8cfa6d08ca998dfa7daac3e5c11399"
   },
   "Tests/androidTextCommandController.test.ts": {
-    "mtime": 1785859038.084257,
-    "seen": 1787742940.1402524,
-    "ast_hash": "59ff972690f9b7111c69beef63a2454c",
-    "semantic_hash": "59ff972690f9b7111c69beef63a2454c"
+    "mtime": 1791976768.7201917,
+    "seen": 1791977611.0941098,
+    "ast_hash": "1d3ce9598612735dcf23c112fd63ffd7",
+    "semantic_hash": "1d3ce9598612735dcf23c112fd63ffd7"
   },
   "Tests/integration.test.ts": {
-    "mtime": 1788276279.7301884,
-    "seen": 1788276454.5023968,
-    "ast_hash": "e1be65a3bbded1cc6e045a75de62af77",
-    "semantic_hash": "e1be65a3bbded1cc6e045a75de62af77"
+    "mtime": 1791977460.8430772,
+    "seen": 1791977611.094113,
+    "ast_hash": "ba97035fd4ebe03563be198fb84e4c2c",
+    "semantic_hash": "ba97035fd4ebe03563be198fb84e4c2c"
   },
   "package.json": {
-    "mtime": 1785859388.865595,
-    "seen": 1787742940.1402555,
-    "ast_hash": "8b41e9d42c87bce7371c58f9954f00c8",
-    "semantic_hash": "8b41e9d42c87bce7371c58f9954f00c8"
+    "mtime": 1791976868.3666503,
+    "seen": 1791977611.0946624,
+    "ast_hash": "89acf67d6b7009367c60573098ba227b",
+    "semantic_hash": "89acf67d6b7009367c60573098ba227b"
   },
   "tsconfig.json": {
     "mtime": 1784907069.4672747,
@@ -300,10 +300,10 @@
     "semantic_hash": "b70f14d01ea92d4f635d094ee25dbbe4"
   },
   "Core/Intelligence/LLMEngine.ts": {
-    "mtime": 1788276093.496408,
-    "seen": 1788276454.4924648,
-    "ast_hash": "d007e204b3ede8314a0cff4505084003",
-    "semantic_hash": "d007e204b3ede8314a0cff4505084003"
+    "mtime": 1789591970.565249,
+    "seen": 1791976656.8909414,
+    "ast_hash": "7e80caf60bdbb34dd4697070b5e54cdd",
+    "semantic_hash": "7e80caf60bdbb34dd4697070b5e54cdd"
   },
   "Plugins/LLM/MockLLMProvider.ts": {
     "mtime": 1788276236.9141302,
@@ -316,5 +316,47 @@
     "seen": 1788276454.4996514,
     "ast_hash": "4a7fcfb6a492e238a266d509e0ce3e87",
     "semantic_hash": "4a7fcfb6a492e238a266d509e0ce3e87"
+  },
+  "Core/Intelligence/EntityNormalizer.ts": {
+    "mtime": 1789591827.0564928,
+    "seen": 1791976656.8909378,
+    "ast_hash": "d033aa7dba6097d2001b5222051a9b61",
+    "semantic_hash": "d033aa7dba6097d2001b5222051a9b61"
+  },
+  "Plugins/LLM/GeminiProvider.ts": {
+    "mtime": 1788277787.7179835,
+    "seen": 1791976656.8972633,
+    "ast_hash": "e684474bcf5067b11a64625d530c4e82",
+    "semantic_hash": "e684474bcf5067b11a64625d530c4e82"
+  },
+  "Plugins/LLM/LocalLLMProvider.ts": {
+    "mtime": 1789590261.2063668,
+    "seen": 1791976656.897267,
+    "ast_hash": "4f39631f702c3bec6e789a5f575f4411",
+    "semantic_hash": "4f39631f702c3bec6e789a5f575f4411"
+  },
+  "Shared/Models/LLM/LLMDecision.ts": {
+    "mtime": 1788279376.0160093,
+    "seen": 1791976656.9005435,
+    "ast_hash": "4affb5d613ad413229ffdeee85ca2ba7",
+    "semantic_hash": "4affb5d613ad413229ffdeee85ca2ba7"
+  },
+  "Tests/liveLlmTest.ts": {
+    "mtime": 1788281364.1582336,
+    "seen": 1791976656.9016063,
+    "ast_hash": "6f0b8a334b6b43d4c3d98d393da3bd34",
+    "semantic_hash": "6f0b8a334b6b43d4c3d98d393da3bd34"
+  },
+  "Tests/llmDecision.test.ts": {
+    "mtime": 1791976820.6449394,
+    "seen": 1791977611.094372,
+    "ast_hash": "c95d21163faa34280f5b020a84b83b58",
+    "semantic_hash": "c95d21163faa34280f5b020a84b83b58"
+  },
+  "Tests/llmEvaluation.ts": {
+    "mtime": 1789592106.1026664,
+    "seen": 1791976656.9016125,
+    "ast_hash": "b530bf7796117c756707513df88bf333",
+    "semantic_hash": "b530bf7796117c756707513df88bf333"
   }
 }

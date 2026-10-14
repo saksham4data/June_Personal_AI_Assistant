@@ -1,71 +1,55 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import { AndroidTextCommandController } from "../Platform/Android/AndroidTextCommandController.js";
 
-let passed = 0;
-let failed = 0;
+describe("Android Text Command Controller Test", () => {
+    it("handles text input, updates state, and tracks pending/completed platform actions", async () => {
+        const controller = new AndroidTextCommandController({
+            dataDir: "DataTest",
+        });
 
-function assert(condition: boolean, testName: string): void {
-    if (condition) {
-        console.log(`  PASS ${testName}`);
-        passed++;
-    } else {
-        console.error(`  FAIL ${testName}`);
-        failed++;
-    }
-}
+        let renderCount = 0;
+        const unsubscribe = controller.subscribe(() => {
+            renderCount++;
+        });
 
-console.log("\nAndroid Text Command Controller Test\n");
+        assert.equal(controller.submitCommand("   "), false, "Empty command is ignored");
+        assert.equal(controller.submitCommand("gettime"), true, "Text command is accepted");
 
-const controller = new AndroidTextCommandController({
-    dataDir: "DataTest",
-});
+        // Wait for async command processing
+        await new Promise((resolve) => setTimeout(resolve, 50));
 
-let renderCount = 0;
-const unsubscribe = controller.subscribe(() => {
-    renderCount++;
-});
+        let state = controller.getState();
+        assert.ok(
+            state.messages.some((m) => m.role === "user" && m.text === "gettime"),
+            "User command is added to screen state"
+        );
+        assert.ok(
+            state.messages.some((m) => m.role === "assistant" && m.text.includes("current time")),
+            "Assistant response is added to screen state"
+        );
+        assert.equal(state.lastIntentName, "GetTimeIntent", "Recognized intent is exposed to screen state");
 
-assert(controller.submitCommand("   ") === false, "Empty command is ignored");
-assert(controller.submitCommand("gettime") === true, "Text command is accepted");
+        // Submit OpenApp command
+        assert.equal(controller.submitCommand("openapp"), true);
+        await new Promise((resolve) => setTimeout(resolve, 50));
 
-setTimeout(() => {
-    const state = controller.getState();
+        state = controller.getState();
+        const pendingAction = state.actions.find((action) => action.actionName === "OpenAppAction");
+        assert.ok(Boolean(pendingAction), "Platform action is added to screen state");
+        assert.equal(pendingAction?.status, "pending", "Platform action remains pending until Android completes it");
 
-    assert(
-        state.messages.some((message) => message.role === "user" && message.text === "gettime"),
-        "User command is added to screen state"
-    );
-    assert(
-        state.messages.some((message) => message.role === "assistant" && message.text.includes("current time")),
-        "Assistant response is added to screen state"
-    );
-    assert(state.lastIntentName === "GetTimeIntent", "Recognized intent is exposed to screen state");
+        // Complete action
+        controller.completeAction(pendingAction!.taskId, true, { packageName: "com.android.settings" });
+        await new Promise((resolve) => setTimeout(resolve, 50));
 
-    controller.submitCommand("openapp");
-}, 100);
+        state = controller.getState();
+        const completedAction = state.actions.find((action) => action.actionName === "OpenAppAction");
+        assert.equal(completedAction?.status, "completed", "Completed action status is reflected in screen state");
+        assert.equal(state.isBusy, false, "Screen state is no longer busy after completion");
+        assert.ok(renderCount > 1, "Screen state listeners are notified");
 
-setTimeout(() => {
-    const state = controller.getState();
-    const pendingAction = state.actions.find((action) => action.actionName === "OpenAppAction");
-
-    assert(Boolean(pendingAction), "Platform action is added to screen state");
-    assert(pendingAction?.status === "pending", "Platform action remains pending until Android completes it");
-
-    if (pendingAction) {
-        controller.completeAction(pendingAction.taskId, true, { packageName: "com.android.settings" });
-    }
-}, 200);
-
-setTimeout(() => {
-    const state = controller.getState();
-    const completedAction = state.actions.find((action) => action.actionName === "OpenAppAction");
-
-    assert(completedAction?.status === "completed", "Completed action status is reflected in screen state");
-    assert(state.isBusy === false, "Screen state is no longer busy after completion");
-    assert(renderCount > 1, "Screen state listeners are notified");
-
-    unsubscribe();
-    controller.shutdown().then(() => {
-        console.log(`\nAndroid Text Command Controller Results: ${passed} passed, ${failed} failed\n`);
-        process.exit(failed > 0 ? 1 : 0);
+        unsubscribe();
+        await controller.shutdown();
     });
-}, 300);
+});

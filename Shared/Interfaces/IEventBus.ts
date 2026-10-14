@@ -5,7 +5,7 @@ export interface IEvent {
     originId?: string;
 }
 
-export type EventCallback = (event: IEvent) => void;
+export type EventCallback = (event: IEvent) => void | Promise<void>;
 
 export interface IEventBus {
     publish(event: IEvent): void;
