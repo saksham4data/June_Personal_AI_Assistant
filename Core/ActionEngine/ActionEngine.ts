@@ -19,9 +19,19 @@ export class ActionEngine {
         // Handle internal actions that don't need the Platform Adapter
         if (action.actionName === "SpeakAction") {
             console.log(`[ActionEngine] Executing SpeakAction (TaskId: ${taskId})`);
-            this.eventBus.publish(new SpeakResponseEvent({
-                text: action.parameters["text"] as string ?? "I have nothing to say."
-            }));
+            const rawText = action.parameters["text"];
+            let text: string;
+            if (typeof rawText === "function") {
+                text = String(rawText());
+            } else if (typeof rawText === "string") {
+                text = rawText.includes("{{CURRENT_TIME}}")
+                    ? rawText.replace("{{CURRENT_TIME}}", new Date().toLocaleTimeString())
+                    : rawText;
+            } else {
+                text = "I have nothing to say.";
+            }
+
+            this.eventBus.publish(new SpeakResponseEvent({ text }));
             // Immediately mark as complete so TaskManager can proceed
             this.eventBus.publish(new ActionCompletedEvent({ taskId, success: true }));
             return;

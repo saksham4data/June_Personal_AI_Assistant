@@ -12,6 +12,7 @@ import { PreferenceSystem } from "./Preferences/PreferenceSystem.js";
 import { AudioSessionManager } from "./Speech/AudioSessionManager.js";
 import { TextToSpeech } from "./Speech/TextToSpeech.js";
 import { TaskManager } from "./TaskManager/TaskManager.js";
+import { WindowsAdapter } from "../Platform/Windows/WindowsAdapter.js";
 import { AppsPlugin } from "../Plugins/Apps/AppsPlugin.js";
 import { CorePlugin } from "../Plugins/Core/CorePlugin.js";
 import { MediaPlugin } from "../Plugins/Media/MediaPlugin.js";
@@ -31,6 +32,8 @@ export interface JuneRuntimeOptions {
     ttsProvider?: ITTSProvider;
     llmProvider?: ILLMProvider;
     onSpeakResponse?: (text: string) => void;
+    enableWindowsAdapter?: boolean;
+    actionTimeoutMs?: number;
 }
 
 export interface JuneRuntime {
@@ -47,9 +50,11 @@ export interface JuneRuntime {
     preferenceSystem: PreferenceSystem;
     pluginManager: PluginManager;
     planner: Planner;
+    windowsAdapter?: WindowsAdapter;
     audioSessionManager?: AudioSessionManager;
     textToSpeech?: TextToSpeech;
     publishUserInput(text: string, source?: string): void;
+    executeCommand(text: string, source?: string): Promise<void>;
     shutdown(): Promise<void>;
 }
 
@@ -66,7 +71,7 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
     const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine, llmEngine);
     const contextEngine = new ContextEngine(eventBus);
     const actionEngine = new ActionEngine(eventBus);
-    const taskManager = new TaskManager(eventBus, actionEngine);
+    const taskManager = new TaskManager(eventBus, actionEngine, options.actionTimeoutMs ?? 5000);
     const errorHandler = new ErrorHandler(eventBus);
     const persistentMemory = new PersistentMemory(eventBus, options.dataDir);
     const preferenceSystem = new PreferenceSystem(persistentMemory, eventBus);
@@ -74,20 +79,40 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
     const planner = new Planner(eventBus, pluginManager, (plan) => {
         taskManager.executePlan(plan);
     });
+
+    // Wire WindowsAdapter when enabled or running on Windows desktop
+    const shouldEnableWindows = options.enableWindowsAdapter ?? (process.platform === "win32");
+    const windowsAdapter = shouldEnableWindows ? new WindowsAdapter(eventBus) : undefined;
+
     const audioSessionManager = options.ttsProvider ? new AudioSessionManager(eventBus) : undefined;
     const textToSpeech = options.ttsProvider && audioSessionManager
         ? new TextToSpeech(eventBus, options.ttsProvider, audioSessionManager)
         : undefined;
 
-    const plugins = options.plugins ?? [
+    // Merge custom plugins with default plugins by name (Fix B16: options.plugins replaces defaults)
+    // CorePlugin must remain last so domain plugins get first priority to handle intents.
+    const defaultPlugins: IPlugin[] = [
         new AppsPlugin(),
         new MediaPlugin(),
         new TimePlugin(),
         new VisionPlugin(),
-        new CorePlugin(),
     ];
 
-    plugins.forEach((plugin) => {
+    const pluginMap = new Map<string, IPlugin>();
+    for (const plugin of defaultPlugins) {
+        pluginMap.set(plugin.name, plugin);
+    }
+    if (options.plugins) {
+        for (const plugin of options.plugins) {
+            pluginMap.set(plugin.name, plugin);
+        }
+    }
+    // Ensure CorePlugin is present and positioned last
+    const corePlugin = pluginMap.get("CorePlugin") ?? new CorePlugin();
+    pluginMap.delete("CorePlugin");
+    pluginMap.set("CorePlugin", corePlugin);
+
+    pluginMap.forEach((plugin) => {
         pluginManager.registerPlugin(plugin);
     });
 
@@ -112,15 +137,68 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         preferenceSystem,
         pluginManager,
         planner,
+        windowsAdapter,
         audioSessionManager,
         textToSpeech,
         publishUserInput(text: string, source: string = "unknown"): void {
             eventBus.publish(new UserInputReceivedEvent({ text, source }));
         },
+        async executeCommand(text: string, source: string = "unknown"): Promise<void> {
+            return new Promise<void>(async (resolve) => {
+                let settled = false;
+                const settle = () => {
+                    if (!settled) {
+                        settled = true;
+                        cleanup();
+                        resolve();
+                    }
+                };
+
+                const turnTimeout = setTimeout(settle, (options.actionTimeoutMs ?? 5000) + 1000);
+
+                const subIds: string[] = [];
+                const cleanup = () => {
+                    clearTimeout(turnTimeout);
+                    for (const id of subIds) {
+                        eventBus.unsubscribe(id);
+                    }
+                };
+
+                subIds.push(
+                    eventBus.subscribe(SystemEventTypes.SpeakResponse, () => {
+                        setTimeout(settle, 10);
+                    }),
+                    eventBus.subscribe(SystemEventTypes.TaskFailed, () => {
+                        setTimeout(settle, 10);
+                    }),
+                    eventBus.subscribe(SystemEventTypes.ActionCompleted, () => {
+                        if (taskManager.getActivePlanCount() === 0) {
+                            setTimeout(settle, 10);
+                        }
+                    })
+                );
+
+                eventBus.publish(new UserInputReceivedEvent({ text, source }));
+                try {
+                    await conversationManager.handleUserInput(text);
+                    setTimeout(() => {
+                        if (taskManager.getActivePlanCount() === 0) {
+                            settle();
+                        }
+                    }, 50);
+                } catch {
+                    settle();
+                }
+            });
+        },
         async shutdown(): Promise<void> {
             if (options.ttsProvider) {
                 await options.ttsProvider.stop();
             }
+            if (windowsAdapter) {
+                await windowsAdapter.shutdown();
+            }
+            taskManager.shutdown();
             await eventBus.shutdown();
             await persistentMemory.shutdown();
         },

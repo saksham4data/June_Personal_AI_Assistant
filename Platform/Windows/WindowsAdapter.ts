@@ -1,6 +1,7 @@
 import { IEventBus } from "../../Shared/Interfaces/IEventBus.js";
 import { ActionRequestedEvent, ActionCompletedEvent, SystemErrorEvent } from "../../Shared/Models/Events/SystemEvents.js";
 import { SystemEventTypes } from "../../Shared/Constants/EventTypes.js";
+import { ILifecycle } from "../../Shared/Interfaces/ILifecycle.js";
 import { execFile } from "child_process";
 
 /**
@@ -8,14 +9,14 @@ import { execFile } from "child_process";
  * Maps friendly app names to their Windows executable paths.
  * Only applications in this registry can be launched.
  */
-const SAFE_APP_REGISTRY: Record<string, { executable: string; args?: string[] }> = {
-    "notepad":    { executable: "notepad.exe" },
-    "calculator": { executable: "calc.exe" },
-    "explorer":   { executable: "explorer.exe" },
-    "paint":      { executable: "mspaint.exe" },
-    "settings":   { executable: "ms-settings:" },
-    "terminal":   { executable: "wt.exe" },
-    "browser":    { executable: "start", args: ["https://www.google.com"] },
+const SAFE_APP_REGISTRY: Record<string, { executable: string; args?: string[]; killTarget?: string }> = {
+    "notepad":    { executable: "notepad.exe", killTarget: "notepad.exe" },
+    "calculator": { executable: "calc.exe", killTarget: "CalculatorApp.exe" },
+    "explorer":   { executable: "explorer.exe", killTarget: "explorer.exe" },
+    "paint":      { executable: "mspaint.exe", killTarget: "mspaint.exe" },
+    "settings":   { executable: "cmd.exe", args: ["/c", "start", "", "ms-settings:"] },
+    "terminal":   { executable: "wt.exe", killTarget: "WindowsTerminal.exe" },
+    "browser":    { executable: "cmd.exe", args: ["/c", "start", "", "https://www.google.com"] },
 };
 
 /**
@@ -25,16 +26,18 @@ const SAFE_APP_REGISTRY: Record<string, { executable: string; args?: string[] }>
  * Contains ZERO business logic. Only maps abstract action names to
  * controlled, whitelisted OS operations.
  *
- * Security: Never executes raw shell strings. Uses `execFile` with
- * a known-safe registry instead of `exec` with string interpolation.
+ * Security: Never executes raw shell strings with user interpolation.
+ * Uses `execFile` with a known-safe registry and controlled argument arrays.
  */
-export class WindowsAdapter {
+export class WindowsAdapter implements ILifecycle {
+    private subscriptionId?: string;
+
     constructor(private eventBus: IEventBus) {
         this.initializeSubscriptions();
     }
 
     private initializeSubscriptions(): void {
-        this.eventBus.subscribe(SystemEventTypes.ActionRequested, (event) => {
+        this.subscriptionId = this.eventBus.subscribe(SystemEventTypes.ActionRequested, (event) => {
             const actionEvent = event as ActionRequestedEvent;
             this.handleAction(actionEvent.payload);
         });
@@ -51,7 +54,6 @@ export class WindowsAdapter {
                 this.handleCloseApp(payload.parameters, payload.taskId);
                 break;
             case "PlayMediaAction":
-                // Media control would use native APIs in production
                 console.log(`[WindowsAdapter] Media play requested (stub).`);
                 this.publishCompletion(payload.taskId, true);
                 break;
@@ -60,7 +62,6 @@ export class WindowsAdapter {
                 this.publishCompletion(payload.taskId, true);
                 break;
             case "CaptureScreenAction":
-                // Screen capture would use native APIs in production
                 console.log(`[WindowsAdapter] Screen capture requested (stub).`);
                 this.publishCompletion(payload.taskId, true);
                 break;
@@ -90,6 +91,10 @@ export class WindowsAdapter {
         execFile(entry.executable, entry.args ?? [], (error) => {
             if (error) {
                 console.error(`[WindowsAdapter] Launch failed:`, error.message);
+                this.eventBus.publish(new SystemErrorEvent({
+                    module: "WindowsAdapter",
+                    message: `Failed to launch ${appName}: ${error.message}`
+                }));
                 this.publishCompletion(taskId, false);
                 return;
             }
@@ -101,13 +106,12 @@ export class WindowsAdapter {
         const appName = (parameters["app"] as string ?? "").toLowerCase().trim();
 
         const entry = SAFE_APP_REGISTRY[appName];
-        if (!entry) {
+        if (!entry || !entry.killTarget) {
             this.publishCompletion(taskId, false);
             return;
         }
 
-        // Use taskkill with the known executable name — no raw user input in the command
-        execFile("taskkill", ["/IM", entry.executable, "/F"], (error) => {
+        execFile("taskkill", ["/IM", entry.killTarget, "/F"], (error) => {
             if (error) {
                 console.error(`[WindowsAdapter] Close failed:`, error.message);
                 this.publishCompletion(taskId, false);
@@ -123,5 +127,12 @@ export class WindowsAdapter {
             success,
             result
         }));
+    }
+
+    public async shutdown(): Promise<void> {
+        if (this.subscriptionId) {
+            this.eventBus.unsubscribe(this.subscriptionId);
+            this.subscriptionId = undefined;
+        }
     }
 }

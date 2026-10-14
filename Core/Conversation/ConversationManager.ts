@@ -43,7 +43,10 @@ export class ConversationManager {
                 },
                 timestamp: Date.now()
             });
-        } else if (this.llmEngine && this.llmEngine.isAvailable()) {
+            return;
+        }
+
+        if (this.llmEngine && this.llmEngine.isAvailable()) {
             console.log(`[ConversationManager] Falling back to LLM for unknown intent.`);
             const decision = await this.llmEngine.handleUnknownInput(text);
             if (decision) {
@@ -64,6 +67,7 @@ export class ConversationManager {
                             },
                             timestamp: Date.now()
                         });
+                        return;
                     } else {
                         console.warn(`[ConversationManager] LLM attempted to trigger an invalid or non-executable intent: ${decision.intentName}`);
                     }
@@ -73,8 +77,21 @@ export class ConversationManager {
                         payload: { text: decision.text },
                         timestamp: Date.now()
                     });
+                    return;
                 }
             }
         }
+
+        // B2 Fix: When offline or when LLM provides no decision, route to CorePlugin fallback
+        console.log(`[ConversationManager] Routing to CorePlugin fallback for unknown intent.`);
+        this.eventBus.publish({
+            type: SystemEventTypes.IntentRecognized,
+            payload: {
+                intentName: "UnknownIntent",
+                parameters: {},
+                confidence: 0.0
+            },
+            timestamp: Date.now()
+        });
     }
 }

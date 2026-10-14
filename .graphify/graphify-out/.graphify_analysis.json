@@ -2,13 +2,17 @@
   "communities": {
     "0": [
       "core_actionengine_actionengine",
-      "core_actionengine_actionengine_actionengine",
-      "core_actionengine_actionengine_actionengine_constructor",
       "core_context_contextengine",
       "core_errorhandler_errorhandler",
+      "core_eventbus_eventbus",
+      "core_eventbus_eventbus_eventmiddleware",
       "core_memory_persistentmemory",
       "core_memory_sessionmemory",
       "core_network_syncservice",
+      "core_network_syncservice_syncservice",
+      "core_network_syncservice_syncservice_constructor",
+      "core_network_syncservice_syncservice_initializeegress",
+      "core_network_syncservice_syncservice_receivenetworkevent",
       "core_planner_planner",
       "core_preferences_preferencesystem",
       "core_speech_audiosessionmanager",
@@ -25,9 +29,13 @@
       "shared_constants_eventtypes_systemeventtype",
       "shared_constants_eventtypes_systemeventtypes",
       "shared_interfaces_ieventbus",
+      "shared_interfaces_ieventbus_eventcallback",
       "shared_interfaces_ieventbus_ievent",
       "shared_interfaces_ieventbus_ieventbus",
-      "shared_interfaces_ieventbus_ieventbus_unsubscribe",
+      "shared_interfaces_ilifecycle",
+      "shared_interfaces_ilifecycle_ilifecycle",
+      "shared_interfaces_ilifecycle_ilifecycle_initialize",
+      "shared_interfaces_ilifecycle_ilifecycle_shutdown",
       "shared_interfaces_imemorystore",
       "shared_models_events_systemevents",
       "shared_models_events_systemevents_actioncompletedevent",
@@ -54,6 +62,8 @@
       "shared_models_events_systemevents_systemerrorevent_constructor",
       "shared_models_events_systemevents_taskfailedevent",
       "shared_models_events_systemevents_taskfailedevent_constructor",
+      "shared_models_events_systemevents_userinputreceivedevent",
+      "shared_models_events_systemevents_userinputreceivedevent_constructor",
       "shared_models_events_systemevents_visualdatareceivedevent",
       "shared_models_events_systemevents_visualdatareceivedevent_constructor",
       "shared_models_events_systemevents_wakeworddetectedevent",
@@ -62,68 +72,22 @@
     "1": [
       "core_conversation_commandparser",
       "core_conversation_commandparser_commandparser",
-      "core_conversation_commandparser_commandparser_parse",
-      "core_conversation_conversationmanager",
-      "core_conversation_conversationmanager_conversationmanager",
-      "core_conversation_conversationmanager_conversationmanager_constructor",
-      "core_conversation_conversationmanager_conversationmanager_handleuserinput",
-      "core_conversation_conversationmanager_conversationmanager_initializesubscriptions",
-      "core_intelligence_llmengine",
-      "core_intelligence_llmengine_llmengine",
-      "core_intelligence_llmengine_llmengine_constructor",
-      "core_intelligence_llmengine_llmengine_extractstructuredintent",
-      "core_intelligence_llmengine_llmengine_getprovider",
-      "core_intelligence_llmengine_llmengine_handleunknowninput",
-      "core_intelligence_llmengine_llmengine_isavailable",
-      "core_intelligence_llmengine_llmengine_setprovider",
-      "core_juneruntime_juneruntime",
-      "core_juneruntime_juneruntime_shutdown",
-      "core_juneruntime_juneruntimeoptions",
-      "plugins_llm_mockllmprovider",
-      "plugins_llm_mockllmprovider_mockllmprovider",
-      "plugins_llm_mockllmprovider_mockllmprovider_generateresponse",
-      "plugins_llm_mockllmprovider_mockllmprovider_generatestructureddecision",
-      "plugins_llm_mockllmprovider_mockllmprovider_isready",
-      "plugins_llm_mockllmprovider_mockllmprovider_name",
-      "shared_interfaces_illmprovider",
-      "shared_interfaces_illmprovider_illmprovider",
-      "shared_interfaces_illmprovider_illmprovider_generateresponse",
-      "shared_interfaces_illmprovider_illmprovider_generatestructureddecision",
-      "shared_interfaces_illmprovider_illmprovider_isready",
-      "shared_interfaces_illmprovider_illmprovider_name",
-      "shared_interfaces_illmprovider_llmmessage",
-      "shared_models_events_systemevents_userinputreceivedevent",
-      "shared_models_events_systemevents_userinputreceivedevent_constructor",
-      "tests_integration_test",
-      "tests_integration_test_actionengine",
-      "tests_integration_test_assert",
-      "tests_integration_test_commandparser",
-      "tests_integration_test_contextengine",
-      "tests_integration_test_conversationmanager",
-      "tests_integration_test_errorhandler",
-      "tests_integration_test_eventbus",
-      "tests_integration_test_intentengine",
-      "tests_integration_test_llmengine",
-      "tests_integration_test_osactionsreceived",
-      "tests_integration_test_planner",
-      "tests_integration_test_pluginmanager",
-      "tests_integration_test_recognizedintents",
-      "tests_integration_test_spokentexts",
-      "tests_integration_test_taskmanager"
-    ],
-    "2": [
       "core_conversation_commandparser_parsedcommand",
+      "core_conversation_conversationmanager",
+      "core_intelligence_llmengine",
+      "core_intelligence_llmengine_geminiwiredecision",
       "core_intent_intentengine",
       "core_intent_intentengine_intentengine",
       "core_intent_intentengine_intentengine_constructor",
       "core_intent_intentengine_intentengine_determineintent",
+      "core_intent_intentengine_intentengine_getllmexecutableintents",
       "core_intent_intentengine_intentengine_registerintent",
       "core_juneruntime",
+      "core_juneruntime_juneruntimeoptions",
       "core_pluginmanager_pluginmanager",
       "core_pluginmanager_pluginmanager_pluginmanager",
       "core_pluginmanager_pluginmanager_pluginmanager_constructor",
       "core_pluginmanager_pluginmanager_pluginmanager_getplugins",
-      "core_pluginmanager_pluginmanager_pluginmanager_registerplugin",
       "plugins_apps_appsplugin",
       "plugins_apps_appsplugin_appsplugin",
       "plugins_apps_appsplugin_appsplugin_getintents",
@@ -153,7 +117,6 @@
       "shared_interfaces_iplugin_iplugin_planintent",
       "shared_models_intents_baseintent",
       "shared_models_intents_baseintent_ibaseintent",
-      "shared_models_intents_baseintent_ibaseintent_match",
       "shared_models_intents_systemintents",
       "shared_models_intents_systemintents_greetingintent",
       "shared_models_intents_systemintents_greetingintent_constructor",
@@ -161,9 +124,74 @@
       "shared_models_intents_systemintents_unknownintent",
       "shared_models_intents_systemintents_unknownintent_constructor",
       "shared_models_intents_systemintents_unknownintent_match",
-      "shared_models_tasks_taskplan"
+      "shared_models_tasks_taskplan",
+      "tests_integration_test",
+      "tests_livellmtest",
+      "tests_llmdecision_test",
+      "tests_llmdecision_test_processinput",
+      "tests_llmevaluation",
+      "tests_llmevaluation_runevaluation",
+      "tests_llmevaluation_testcase",
+      "tests_llmevaluation_testcases"
+    ],
+    "2": [
+      "core_juneruntime_juneruntime",
+      "core_juneruntime_juneruntime_executecommand",
+      "core_juneruntime_juneruntime_publishuserinput",
+      "core_juneruntime_juneruntime_shutdown",
+      "platform_android_androidactionhandler",
+      "platform_android_androidactionhandler_actionhandlerfn",
+      "platform_android_androidactionhandler_androidactionhandler",
+      "platform_android_androidactionhandler_androidactionhandler_clear",
+      "platform_android_androidactionhandler_androidactionhandler_handle",
+      "platform_android_androidactionhandler_androidactionhandler_hashandler",
+      "platform_android_androidactionhandler_androidactionhandler_register",
+      "platform_android_androidactionhandler_androidactionhandler_unregister",
+      "platform_android_androideventbridge_androideventbridge",
+      "platform_android_androideventbridge_androideventbridge_completeaction",
+      "platform_android_androideventbridge_androideventbridge_constructor",
+      "platform_android_androideventbridge_androideventbridge_dispose",
+      "platform_android_androideventbridge_androideventbridge_initializesubscriptions",
+      "platform_android_androideventbridge_androideventbridge_submittextinput",
+      "platform_android_androideventbridge_androideventbridge_subscribe",
+      "platform_android_androideventbridge_androideventbridgecallbacks",
+      "platform_android_androideventbridge_androideventbridgecallbacks_onevent",
+      "platform_android_androideventbridge_androidoutboundevent",
+      "platform_android_androidhost",
+      "platform_android_androidhost_androidhost",
+      "platform_android_androidhost_androidhost_completeaction",
+      "platform_android_androidhost_androidhost_registeractionhandler",
+      "platform_android_androidhost_androidhost_shutdown",
+      "platform_android_androidhost_androidhost_submittextinput",
+      "platform_android_androidhost_androidhostoptions",
+      "platform_android_androidhost_createandroidhost",
+      "platform_android_androidtextcommandcontroller",
+      "platform_android_androidtextcommandcontroller_androidactionitem",
+      "platform_android_androidtextcommandcontroller_androidactionstatus",
+      "platform_android_androidtextcommandcontroller_androidcommandmessage",
+      "platform_android_androidtextcommandcontroller_androidcommandmessagerole",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_completeaction",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_constructor",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_createmessage",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_emitstate",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_getstate",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_handlehostevent",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_haspendingactions",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_registeractionhandler",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_shutdown",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_submitcommand",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_subscribe",
+      "platform_android_androidtextcommandcontroller_androidtextcommandcontrolleroptions",
+      "platform_android_androidtextcommandcontroller_androidtextcommandstate",
+      "platform_android_androidtextcommandcontroller_androidtextcommandstatelistener",
+      "tests_androidhost_test",
+      "tests_androidhost_test_onevent",
+      "tests_androidtextcommandcontroller_test"
     ],
     "3": [
+      "core_actionengine_actionengine_actionengine",
+      "core_actionengine_actionengine_actionengine_constructor",
       "core_actionengine_actionengine_actionengine_requestaction",
       "core_context_contextengine_contextengine",
       "core_context_contextengine_contextengine_constructor",
@@ -171,19 +199,21 @@
       "core_context_contextengine_contextengine_getfullcontext",
       "core_context_contextengine_contextengine_initializesubscriptions",
       "core_context_contextengine_contextengine_updatecontext",
-      "core_network_syncservice_syncservice",
-      "core_network_syncservice_syncservice_constructor",
-      "core_network_syncservice_syncservice_initializeegress",
-      "core_network_syncservice_syncservice_receivenetworkevent",
-      "core_speech_audiosessionmanager_audiosessionmanager",
-      "core_speech_audiosessionmanager_audiosessionmanager_constructor",
-      "core_speech_audiosessionmanager_audiosessionmanager_endsession",
-      "core_speech_audiosessionmanager_audiosessionmanager_initializesubscriptions",
-      "core_speech_audiosessionmanager_audiosessionmanager_markttscomplete",
-      "core_speech_audiosessionmanager_audiosessionmanager_startsession",
-      "core_speech_texttospeech_texttospeech",
-      "core_speech_texttospeech_texttospeech_constructor",
-      "core_speech_texttospeech_texttospeech_initializesubscriptions",
+      "core_planner_planner_planner",
+      "core_planner_planner_planner_constructor",
+      "core_planner_planner_planner_handleintent",
+      "core_planner_planner_planner_initializesubscriptions",
+      "core_taskmanager_taskmanager_taskmanager",
+      "core_taskmanager_taskmanager_taskmanager_cancelplan",
+      "core_taskmanager_taskmanager_taskmanager_cleartimer",
+      "core_taskmanager_taskmanager_taskmanager_constructor",
+      "core_taskmanager_taskmanager_taskmanager_executenextstep",
+      "core_taskmanager_taskmanager_taskmanager_getactiveplancount",
+      "core_taskmanager_taskmanager_taskmanager_handleactioncompletion",
+      "core_taskmanager_taskmanager_taskmanager_handleactiontimeout",
+      "core_taskmanager_taskmanager_taskmanager_hasactiveplan",
+      "core_taskmanager_taskmanager_taskmanager_initializesubscriptions",
+      "core_taskmanager_taskmanager_taskmanager_shutdown",
       "core_vision_visionengine_visionengine",
       "core_vision_visionengine_visionengine_constructor",
       "core_vision_visionengine_visionengine_initializesubscriptions",
@@ -199,19 +229,35 @@
       "platform_windows_windowsadapter_windowsadapter_handleopenapp",
       "platform_windows_windowsadapter_windowsadapter_initializesubscriptions",
       "platform_windows_windowsadapter_windowsadapter_publishcompletion",
+      "platform_windows_windowsadapter_windowsadapter_shutdown",
       "shared_interfaces_ieventbus_ieventbus_publish",
       "shared_interfaces_ieventbus_ieventbus_subscribe",
-      "shared_interfaces_ispeechproviders_ittsprovider_speak",
+      "shared_interfaces_ieventbus_ieventbus_unsubscribe",
       "shared_interfaces_ivisionproviders",
       "shared_interfaces_ivisionproviders_ivisionanalyzer",
-      "shared_interfaces_ivisionproviders_ivisionanalyzer_analyzeimage"
+      "shared_interfaces_ivisionproviders_ivisionanalyzer_analyzeimage",
+      "shared_models_tasks_taskplan_taskplan",
+      "shared_models_tasks_taskplan_taskplan_constructor",
+      "shared_models_tasks_taskplan_taskplan_getnextaction",
+      "shared_models_tasks_taskplan_taskplan_iscomplete"
     ],
     "4": [
+      "core_speech_audiosessionmanager_audiosessionmanager",
+      "core_speech_audiosessionmanager_audiosessionmanager_constructor",
+      "core_speech_audiosessionmanager_audiosessionmanager_endsession",
+      "core_speech_audiosessionmanager_audiosessionmanager_initializesubscriptions",
+      "core_speech_audiosessionmanager_audiosessionmanager_markttscomplete",
+      "core_speech_audiosessionmanager_audiosessionmanager_startsession",
+      "core_speech_speechtotext_speechtotext",
+      "core_speech_speechtotext_speechtotext_constructor",
+      "core_speech_speechtotext_speechtotext_initializesubscriptions",
+      "core_speech_texttospeech_texttospeech",
+      "core_speech_texttospeech_texttospeech_constructor",
+      "core_speech_texttospeech_texttospeech_initializesubscriptions",
       "core_speech_wakewordlistener_wakewordlistener",
       "core_speech_wakewordlistener_wakewordlistener_constructor",
       "core_speech_wakewordlistener_wakewordlistener_start",
       "core_speech_wakewordlistener_wakewordlistener_stop",
-      "platform_android_androidhost_androidhostoptions",
       "platform_android_androidttsprovider",
       "platform_android_androidttsprovider_androidttsprovider",
       "platform_android_androidttsprovider_androidttsprovider_constructor",
@@ -226,17 +272,55 @@
       "shared_interfaces_ispeechproviders_iaudioprovider",
       "shared_interfaces_ispeechproviders_iaudioprovider_startlistening",
       "shared_interfaces_ispeechproviders_iaudioprovider_stoplistening",
+      "shared_interfaces_ispeechproviders_isttprovider",
+      "shared_interfaces_ispeechproviders_isttprovider_starttranscription",
+      "shared_interfaces_ispeechproviders_isttprovider_stoptranscription",
       "shared_interfaces_ispeechproviders_ittsprovider",
+      "shared_interfaces_ispeechproviders_ittsprovider_speak",
       "shared_interfaces_ispeechproviders_ittsprovider_stop",
       "shared_interfaces_ispeechproviders_iwakewordengine",
       "shared_interfaces_ispeechproviders_iwakewordengine_startlistening",
       "shared_interfaces_ispeechproviders_iwakewordengine_stoplistening",
       "tests_androidttsprovider_test",
-      "tests_androidttsprovider_test_assert",
-      "tests_androidttsprovider_test_host",
-      "tests_androidttsprovider_test_ttsrequests"
+      "tests_androidttsprovider_test_onevent",
+      "tests_androidttsprovider_test_onspeakrequested",
+      "tests_androidttsprovider_test_onstoprequested"
     ],
     "5": [
+      "core_index",
+      "core_index_promptuser",
+      "core_index_rl",
+      "core_index_runtime",
+      "plugins_llm_geminiprovider",
+      "plugins_llm_geminiprovider_geminiprovider",
+      "plugins_llm_geminiprovider_geminiprovider_constructor",
+      "plugins_llm_geminiprovider_geminiprovider_formatmessages",
+      "plugins_llm_geminiprovider_geminiprovider_generateresponse",
+      "plugins_llm_geminiprovider_geminiprovider_generatestructureddecision",
+      "plugins_llm_geminiprovider_geminiprovider_isready",
+      "plugins_llm_geminiprovider_geminiprovider_name",
+      "plugins_llm_localllmprovider",
+      "plugins_llm_localllmprovider_localllmprovider",
+      "plugins_llm_localllmprovider_localllmprovider_constructor",
+      "plugins_llm_localllmprovider_localllmprovider_generateresponse",
+      "plugins_llm_localllmprovider_localllmprovider_generatestructureddecision",
+      "plugins_llm_localllmprovider_localllmprovider_isready",
+      "plugins_llm_localllmprovider_localllmprovider_name",
+      "plugins_llm_mockllmprovider",
+      "plugins_llm_mockllmprovider_mockllmprovider",
+      "plugins_llm_mockllmprovider_mockllmprovider_generateresponse",
+      "plugins_llm_mockllmprovider_mockllmprovider_generatestructureddecision",
+      "plugins_llm_mockllmprovider_mockllmprovider_isready",
+      "plugins_llm_mockllmprovider_mockllmprovider_name",
+      "shared_interfaces_illmprovider",
+      "shared_interfaces_illmprovider_illmprovider",
+      "shared_interfaces_illmprovider_illmprovider_generateresponse",
+      "shared_interfaces_illmprovider_illmprovider_generatestructureddecision",
+      "shared_interfaces_illmprovider_illmprovider_name",
+      "shared_interfaces_illmprovider_llmmessage",
+      "tests_livellmtest_runtests"
+    ],
+    "6": [
       "ref_core_ts",
       "ref_dist",
       "ref_node",
@@ -264,7 +348,7 @@
       "tsconfig_exclude",
       "tsconfig_include"
     ],
-    "6": [
+    "7": [
       "core_memory_persistentmemory_persistentmemory",
       "core_memory_persistentmemory_persistentmemory_clear",
       "core_memory_persistentmemory_persistentmemory_constructor",
@@ -291,7 +375,7 @@
       "shared_interfaces_imemorystore_imemorystore_get",
       "shared_interfaces_imemorystore_imemorystore_set"
     ],
-    "7": [
+    "8": [
       "package",
       "package_author",
       "package_description",
@@ -318,93 +402,48 @@
       "types_node",
       "typescript"
     ],
-    "8": [
-      "core_eventbus_eventbus",
+    "9": [
+      "core_conversation_commandparser_commandparser_parse",
+      "core_conversation_conversationmanager_conversationmanager",
+      "core_conversation_conversationmanager_conversationmanager_constructor",
+      "core_conversation_conversationmanager_conversationmanager_handleuserinput",
+      "core_conversation_conversationmanager_conversationmanager_initializesubscriptions",
+      "core_intelligence_entitynormalizer",
+      "core_intelligence_entitynormalizer_entitynormalizer",
+      "core_intelligence_entitynormalizer_entitynormalizer_normalize",
+      "core_intelligence_llmengine_llmengine",
+      "core_intelligence_llmengine_llmengine_clearhistory",
+      "core_intelligence_llmengine_llmengine_constructor",
+      "core_intelligence_llmengine_llmengine_extractstructuredintent",
+      "core_intelligence_llmengine_llmengine_getprovider",
+      "core_intelligence_llmengine_llmengine_handleunknowninput",
+      "core_intelligence_llmengine_llmengine_isavailable",
+      "core_intelligence_llmengine_llmengine_mapwiretodecision",
+      "core_intelligence_llmengine_llmengine_setprovider",
+      "shared_interfaces_illmprovider_illmprovider_isready",
+      "shared_models_llm_llmdecision",
+      "shared_models_llm_llmdecision_llmdecision"
+    ],
+    "10": [
       "core_eventbus_eventbus_eventbus",
       "core_eventbus_eventbus_eventbus_dispatch",
       "core_eventbus_eventbus_eventbus_geteventlog",
       "core_eventbus_eventbus_eventbus_getsubscriptioncount",
+      "core_eventbus_eventbus_eventbus_handlesubscribererror",
       "core_eventbus_eventbus_eventbus_publish",
       "core_eventbus_eventbus_eventbus_shutdown",
       "core_eventbus_eventbus_eventbus_subscribe",
       "core_eventbus_eventbus_eventbus_unsubscribe",
       "core_eventbus_eventbus_eventbus_use",
-      "core_eventbus_eventbus_eventmiddleware",
-      "shared_interfaces_ieventbus_eventcallback",
-      "shared_interfaces_ilifecycle",
-      "shared_interfaces_ilifecycle_ilifecycle",
-      "shared_interfaces_ilifecycle_ilifecycle_initialize",
-      "shared_interfaces_ilifecycle_ilifecycle_shutdown"
-    ],
-    "9": [
-      "platform_android_androidactionhandler",
-      "platform_android_androidactionhandler_actionhandlerfn",
-      "platform_android_androidactionhandler_androidactionhandler",
-      "platform_android_androidactionhandler_androidactionhandler_clear",
-      "platform_android_androidactionhandler_androidactionhandler_handle",
-      "platform_android_androidactionhandler_androidactionhandler_hashandler",
-      "platform_android_androidactionhandler_androidactionhandler_register",
-      "platform_android_androidactionhandler_androidactionhandler_unregister",
-      "platform_android_androidhost",
-      "platform_android_androidhost_androidhost",
-      "platform_android_androidhost_androidhost_completeaction",
-      "platform_android_androidhost_androidhost_registeractionhandler",
-      "platform_android_androidhost_androidhost_shutdown",
-      "platform_android_androidhost_androidhost_submittextinput",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_registeractionhandler"
-    ],
-    "10": [
-      "core_planner_planner_planner",
-      "core_planner_planner_planner_constructor",
-      "core_planner_planner_planner_handleintent",
-      "core_planner_planner_planner_initializesubscriptions",
-      "core_taskmanager_taskmanager_taskmanager",
-      "core_taskmanager_taskmanager_taskmanager_constructor",
-      "core_taskmanager_taskmanager_taskmanager_executenextstep",
+      "core_juneruntime_createjuneruntime",
+      "core_pluginmanager_pluginmanager_pluginmanager_registerplugin",
       "core_taskmanager_taskmanager_taskmanager_executeplan",
-      "core_taskmanager_taskmanager_taskmanager_handleactioncompletion",
-      "core_taskmanager_taskmanager_taskmanager_initializesubscriptions",
-      "shared_models_tasks_taskplan_taskplan",
-      "shared_models_tasks_taskplan_taskplan_constructor",
-      "shared_models_tasks_taskplan_taskplan_getnextaction",
-      "shared_models_tasks_taskplan_taskplan_iscomplete"
+      "tests_integration_test_setupintegrationharness",
+      "tests_integration_test_setupintegrationharness_sendinput",
+      "tests_llmdecision_test_bootsystem",
+      "tests_llmdecision_test_sendinput"
     ],
     "11": [
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_completeaction",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_constructor",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_createmessage",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_emitstate",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_getstate",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_handlehostevent",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_haspendingactions",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_shutdown",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_submitcommand",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontroller_subscribe"
-    ],
-    "12": [
-      "core_juneruntime_juneruntime_publishuserinput",
-      "platform_android_androideventbridge_androideventbridge",
-      "platform_android_androideventbridge_androideventbridge_completeaction",
-      "platform_android_androideventbridge_androideventbridge_constructor",
-      "platform_android_androideventbridge_androideventbridge_dispose",
-      "platform_android_androideventbridge_androideventbridge_initializesubscriptions",
-      "platform_android_androideventbridge_androideventbridge_submittextinput",
-      "platform_android_androideventbridge_androideventbridge_subscribe",
-      "platform_android_androideventbridge_androideventbridgecallbacks",
-      "platform_android_androideventbridge_androideventbridgecallbacks_onevent"
-    ],
-    "13": [
-      "platform_android_androidtextcommandcontroller",
-      "platform_android_androidtextcommandcontroller_androidactionitem",
-      "platform_android_androidtextcommandcontroller_androidactionstatus",
-      "platform_android_androidtextcommandcontroller_androidcommandmessage",
-      "platform_android_androidtextcommandcontroller_androidcommandmessagerole",
-      "platform_android_androidtextcommandcontroller_androidtextcommandcontrolleroptions",
-      "platform_android_androidtextcommandcontroller_androidtextcommandstate",
-      "platform_android_androidtextcommandcontroller_androidtextcommandstatelistener"
-    ],
-    "14": [
       "core_errorhandler_errorhandler_errorhandler",
       "core_errorhandler_errorhandler_errorhandler_appendlog",
       "core_errorhandler_errorhandler_errorhandler_constructor",
@@ -412,64 +451,27 @@
       "core_errorhandler_errorhandler_errorhandler_handlesystemerror",
       "core_errorhandler_errorhandler_errorhandler_handletaskfailure",
       "core_errorhandler_errorhandler_errorhandler_initializesubscriptions"
-    ],
-    "15": [
-      "core_index",
-      "core_index_promptuser",
-      "core_index_rl",
-      "core_index_runtime",
-      "core_juneruntime_createjuneruntime",
-      "platform_android_androidhost_createandroidhost"
-    ],
-    "16": [
-      "core_speech_speechtotext_speechtotext",
-      "core_speech_speechtotext_speechtotext_constructor",
-      "core_speech_speechtotext_speechtotext_initializesubscriptions",
-      "shared_interfaces_ispeechproviders_isttprovider",
-      "shared_interfaces_ispeechproviders_isttprovider_starttranscription",
-      "shared_interfaces_ispeechproviders_isttprovider_stoptranscription"
-    ],
-    "17": [
-      "platform_android_androideventbridge_androidoutboundevent",
-      "tests_androidhost_test",
-      "tests_androidhost_test_assert",
-      "tests_androidhost_test_host",
-      "tests_androidhost_test_invokedhandlers",
-      "tests_androidhost_test_outboundevents"
-    ],
-    "18": [
-      "tests_androidtextcommandcontroller_test",
-      "tests_androidtextcommandcontroller_test_assert",
-      "tests_androidtextcommandcontroller_test_controller",
-      "tests_androidtextcommandcontroller_test_unsubscribe"
     ]
   },
   "cohesion": {
-    "0": 0.10714285714285714,
-    "1": 0.06285714285714286,
-    "2": 0.10530612244897959,
-    "3": 0.08292682926829269,
-    "4": 0.08994708994708994,
-    "5": 0.07692307692307693,
-    "6": 0.10333333333333333,
-    "7": 0.08,
-    "8": 0.16666666666666666,
-    "9": 0.17142857142857143,
-    "10": 0.24175824175824176,
-    "11": 0.32727272727272727,
-    "12": 0.24444444444444444,
-    "13": 0.25,
-    "14": 0.5238095238095238,
-    "15": 0.3333333333333333,
-    "16": 0.5333333333333333,
-    "17": 0.3333333333333333,
-    "18": 0.5
+    "0": 0.08909995477159656,
+    "1": 0.10445468509984639,
+    "2": 0.05805515239477504,
+    "3": 0.06857142857142857,
+    "4": 0.06423034330011074,
+    "5": 0.09475806451612903,
+    "6": 0.07692307692307693,
+    "7": 0.10333333333333333,
+    "8": 0.08,
+    "9": 0.1368421052631579,
+    "10": 0.19852941176470587,
+    "11": 0.5238095238095238
   },
   "gods": [
     {
       "id": "shared_interfaces_ieventbus_ieventbus",
       "label": "IEventBus",
-      "degree": 43
+      "degree": 44
     },
     {
       "id": "shared_models_intents_baseintent_ibaseintent",
@@ -479,21 +481,31 @@
     {
       "id": "shared_interfaces_ieventbus_ievent",
       "label": "IEvent",
-      "degree": 25
-    },
-    {
-      "id": "shared_interfaces_iplugin_iplugin",
-      "label": "IPlugin",
-      "degree": 18
+      "degree": 26
     },
     {
       "id": "shared_constants_eventtypes_systemeventtypes",
       "label": "SystemEventTypes",
-      "degree": 18
+      "degree": 20
     },
     {
-      "id": "shared_interfaces_iplugin_iaction",
-      "label": "IAction",
+      "id": "core_eventbus_eventbus_eventbus",
+      "label": "EventBus",
+      "degree": 17
+    },
+    {
+      "id": "core_intent_intentengine_intentengine",
+      "label": "IntentEngine",
+      "degree": 16
+    },
+    {
+      "id": "shared_interfaces_iplugin_iplugin",
+      "label": "IPlugin",
+      "degree": 16
+    },
+    {
+      "id": "core_taskmanager_taskmanager_taskmanager",
+      "label": "TaskManager",
       "degree": 16
     },
     {
@@ -502,55 +514,12 @@
       "degree": 15
     },
     {
-      "id": "shared_interfaces_illmprovider_illmprovider",
-      "label": "ILLMProvider",
-      "degree": 14
-    },
-    {
-      "id": "platform_android_androidtextcommandcontroller_androidtextcommandcontroller",
-      "label": "AndroidTextCommandController",
-      "degree": 14
-    },
-    {
-      "id": "core_eventbus_eventbus_eventbus",
-      "label": "EventBus",
-      "degree": 14
+      "id": "core_intelligence_llmengine_llmengine",
+      "label": "LLMEngine",
+      "degree": 15
     }
   ],
   "surprises": [
-    {
-      "source": "EventBus",
-      "target": "IEventBus",
-      "source_files": [
-        "Core/EventBus/EventBus.ts",
-        "Shared/Interfaces/IEventBus.ts"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "implements",
-      "why": "connects across different repos/directories; bridges separate communities"
-    },
-    {
-      "source": "AndroidHost",
-      "target": "JuneRuntime",
-      "source_files": [
-        "Platform/Android/AndroidHost.ts",
-        "Core/JuneRuntime.ts"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "references",
-      "why": "connects across different repos/directories; bridges separate communities"
-    },
-    {
-      "source": "JuneRuntimeOptions",
-      "target": "ILLMProvider",
-      "source_files": [
-        "Core/JuneRuntime.ts",
-        "Shared/Interfaces/ILLMProvider.ts"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "references",
-      "why": "connects across different repos/directories; peripheral node `JuneRuntimeOptions` unexpectedly reaches hub `ILLMProvider`"
-    },
     {
       "source": "PersistentMemory",
       "target": "ILifecycle",
@@ -563,52 +532,85 @@
       "why": "connects across different repos/directories; bridges separate communities"
     },
     {
-      "source": "LLMEngine",
-      "target": "ILLMProvider",
+      "source": "EventBus",
+      "target": "EventCallback",
       "source_files": [
-        "Core/Intelligence/LLMEngine.ts",
-        "Shared/Interfaces/ILLMProvider.ts"
+        "Core/EventBus/EventBus.ts",
+        "Shared/Interfaces/IEventBus.ts"
       ],
       "confidence": "EXTRACTED",
       "relation": "references",
-      "why": "connects across different repos/directories"
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "EventBus",
+      "target": "IEventBus",
+      "source_files": [
+        "Core/EventBus/EventBus.ts",
+        "Shared/Interfaces/IEventBus.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "implements",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "JuneRuntime",
+      "target": "IEventBus",
+      "source_files": [
+        "Core/JuneRuntime.ts",
+        "Shared/Interfaces/IEventBus.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "JuneRuntime",
+      "target": "WindowsAdapter",
+      "source_files": [
+        "Core/JuneRuntime.ts",
+        "Platform/Windows/WindowsAdapter.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; bridges separate communities"
     }
   ],
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `IEventBus` connect `Community 0` to `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 6`, `Community 8`, `Community 10`, `Community 14`, `Community 16`?",
-      "why": "High betweenness centrality (0.120) - this node is a cross-community bridge."
+      "question": "Why does `IEventBus` connect `Community 0` to `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 7`, `Community 9`, `Community 10`, `Community 11`?",
+      "why": "High betweenness centrality (0.122) - this node is a cross-community bridge."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `PersistentMemory` connect `Community 6` to `Community 0`, `Community 8`, `Community 2`?",
-      "why": "High betweenness centrality (0.040) - this node is a cross-community bridge."
+      "question": "Why does `JuneRuntime` connect `Community 2` to `Community 0`, `Community 1`, `Community 3`, `Community 9`?",
+      "why": "High betweenness centrality (0.052) - this node is a cross-community bridge."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `EventBus` connect `Community 8` to `Community 0`, `Community 1`, `Community 2`?",
-      "why": "High betweenness centrality (0.035) - this node is a cross-community bridge."
+      "question": "Why does `PersistentMemory` connect `Community 7` to `Community 0`, `Community 1`?",
+      "why": "High betweenness centrality (0.038) - this node is a cross-community bridge."
     },
     {
       "type": "isolated_nodes",
-      "question": "What connects `SystemEventType`, `AndroidActionItem`, `AndroidActionStatus` to the rest of the system?",
-      "why": "74 weakly-connected nodes found - possible documentation gaps or missing edges."
+      "question": "What connects `SystemEventType`, `EventMiddleware`, `GeminiWireDecision` to the rest of the system?",
+      "why": "58 weakly-connected nodes found - possible documentation gaps or missing edges."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Community 0` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.10714285714285714 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.08909995477159656 - nodes in this community are weakly interconnected."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Community 1` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.06285714285714286 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.10445468509984639 - nodes in this community are weakly interconnected."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Community 2` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.10530612244897959 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.05805515239477504 - nodes in this community are weakly interconnected."
     }
   ]
 }
