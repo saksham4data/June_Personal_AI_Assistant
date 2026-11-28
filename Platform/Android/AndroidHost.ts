@@ -28,6 +28,7 @@ export function createAndroidHost(options: AndroidHostOptions): AndroidHost {
     const runtime = createJuneRuntime({
         dataDir: options.dataDir,
         ttsProvider,
+        enableWindowsAdapter: false,
     });
     const actionHandler = new AndroidActionHandler();
 

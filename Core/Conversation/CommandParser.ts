@@ -1,3 +1,5 @@
+import { EntityNormalizer } from "../Intelligence/EntityNormalizer.js";
+
 export interface ParsedCommand {
     originalText: string;
     normalizedText: string;
@@ -6,12 +8,10 @@ export interface ParsedCommand {
 
 export class CommandParser {
     public parse(text: string): ParsedCommand {
-        const normalizedText = text.trim().toLowerCase();
-        // Simple tokenization by whitespace and stripping basic punctuation for now
-        const tokens = normalizedText
-            .replace(/[.,!?]/g, "")
-            .split(/\s+/)
-            .filter((t) => t.length > 0);
+        const normalizedText = EntityNormalizer.normalizeUtterance(text);
+        const tokens = normalizedText.length > 0
+            ? normalizedText.split(/\s+/).filter((t) => t.length > 0)
+            : [];
 
         return {
             originalText: text,

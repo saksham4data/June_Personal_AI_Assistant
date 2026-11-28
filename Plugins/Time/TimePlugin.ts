@@ -1,4 +1,4 @@
-﻿import { IPlugin, IAction } from "../../Shared/Interfaces/IPlugin.js";
+import { IPlugin, IAction } from "../../Shared/Interfaces/IPlugin.js";
 import { IBaseIntent } from "../../Shared/Models/Intents/BaseIntent.js";
 
 /**
@@ -17,6 +17,12 @@ export class TimePlugin implements IPlugin {
                 name: "GetTimeIntent", 
                 confidence: 1.0, 
                 parameters: {},
+                llmExecutable: true,
+                llmDescription: "Provides the current local clock time to the user.",
+                parametersSchema: {
+                    type: "object",
+                    properties: {}
+                },
                 match: (normalizedText: string) => {
                     // Match requests specifically about the *current clock time*.
                     // The old includes("time") was far too broad - it matched phrases
@@ -31,10 +37,10 @@ export class TimePlugin implements IPlugin {
                     // "sunset time", "screen time", or any sentence where "time" is
                     // used as a noun in a different context is correctly excluded.
                     const CURRENT_TIME_REGEX =
-                        /^(?:what(?:'s|\s+is)?\s+(?:the\s+)?current\s+time|what\s+time\s+is\s+it|what'?s\s+the\s+time|tell\s+me\s+the\s+(?:current\s+)?time|current\s+time|gettime)$/i;
+                        /^(?:(?:hey|hi|hello)\s+)?(?:please\s+)?(?:what(?:'s|\s+is)?\s+(?:the\s+)?current\s+time|what\s+time\s+is\s+it|what'?s\s+the\s+time|tell\s+me\s+the\s+(?:current\s+)?time|current\s+time|gettime)$/i;
 
                     if (CURRENT_TIME_REGEX.test(normalizedText.trim())) {
-                        return { matched: true, parameters: {} };
+                        return { matched: true, confidence: 1.0, parameters: {} };
                     }
                     return { matched: false };
                 }
@@ -44,9 +50,8 @@ export class TimePlugin implements IPlugin {
 
     public planIntent(intent: IBaseIntent): IAction[] | undefined {
         if (intent.name === "GetTimeIntent") {
-            const currentTime = new Date().toLocaleTimeString();
             return [
-                { actionName: "SpeakAction", parameters: { text: `The current time is ${currentTime}` } }
+                { actionName: "SpeakAction", parameters: { text: "The current time is {{CURRENT_TIME}}" } }
             ];
         }
         return undefined;

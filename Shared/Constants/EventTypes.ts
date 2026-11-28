@@ -7,6 +7,7 @@ export const SystemEventTypes = {
     // Conversation
     UserInputReceived: "UserInputReceived",
     IntentRecognized: "IntentRecognized",
+    AmbiguityDetected: "AmbiguityDetected",
     ParseError: "ParseError",
 
     // Context & Memory

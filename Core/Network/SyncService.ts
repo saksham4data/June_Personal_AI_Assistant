@@ -1,5 +1,6 @@
 import { IEventBus, IEvent } from "../../Shared/Interfaces/IEventBus.js";
 import { SystemEventTypes } from "../../Shared/Constants/EventTypes.js";
+import { createLogger, Logger } from "../Logging/Logger.js";
 
 /**
  * Cross-device Sync Service.
@@ -13,12 +14,15 @@ export class SyncService {
         SystemEventTypes.ContextUpdated,
         SystemEventTypes.PreferenceChanged
     ];
+    private logger: Logger;
 
     constructor(
         private deviceId: string,
         private eventBus: IEventBus,
-        private networkSendCallback: (event: IEvent) => void
+        private networkSendCallback: (event: IEvent) => void,
+        logger?: Logger
     ) {
+        this.logger = logger ?? createLogger("SyncService");
         this.initializeEgress();
     }
 
@@ -31,14 +35,15 @@ export class SyncService {
                 }
                 
                 const networkEvent = { ...event, originId: this.deviceId };
-                console.log(`[SyncService - ${this.deviceId}] Broadcasting ${eventType} to network.`);
+                this.logger.info(`Broadcasting ${eventType} to network (Device: ${this.deviceId}).`);
                 this.networkSendCallback(networkEvent);
             });
         });
     }
 
     public receiveNetworkEvent(event: IEvent): void {
-        console.log(`[SyncService - ${this.deviceId}] Received ${event.type} from network (Origin: ${event.originId}). Injecting into Event Bus.`);
+        this.logger.info(`Received ${event.type} from network (Origin: ${event.originId}). Injecting into Event Bus.`);
         this.eventBus.publish(event);
     }
 }
+
