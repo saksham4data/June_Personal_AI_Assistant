@@ -1,5 +1,6 @@
 import { IPlugin, IAction } from "../../Shared/Interfaces/IPlugin.js";
 import { IBaseIntent } from "../../Shared/Models/Intents/BaseIntent.js";
+import { EntityNormalizer } from "../../Core/Intelligence/EntityNormalizer.js";
 
 /**
  * Words to strip from extracted app names so that
@@ -14,6 +15,12 @@ const FILLER_WORDS = /\b(?:the|app|application)\b/gi;
  * Examples: "start music on Spotify", "play videos on YouTube"
  */
 const MEDIA_CONTENT_BEFORE_ON = /\b(?:music|songs?|videos?|podcast|playlist|media|playback)\b.*\bon\b/i;
+
+/**
+ * Media content words identifying playback actions ("start music", "start playing music", "play songs").
+ * These must be handled by MediaPlugin, never AppsPlugin.
+ */
+const MEDIA_CONTENT_WORDS = /\b(?:music|songs?|videos?|podcast|playlist|media|playback)\b/i;
 
 /**
  * Static mapping of common human-readable app names to Android package names.
@@ -58,16 +65,25 @@ export class AppsPlugin implements IPlugin {
                         return { matched: false };
                     }
 
-                    const regex = /^(?:open(?:\s+up)?|launch|start|can\s+you\s+(?:open|launch)|please\s+open|take\s+me\s+to)\s+(.+)$/i;
+                    // Guard: "play ...", "start playing ...", "resume ..." belong to MediaPlugin.
+                    if (/^(?:(?:hey|hi|hello)\s+)?(?:please\s+)?(?:play|start\s+playing|resume)\b/i.test(normalizedText)) {
+                        return { matched: false };
+                    }
+                    if (/^(?:(?:hey|hi|hello)\s+)?(?:please\s+)?start\b/i.test(normalizedText) && MEDIA_CONTENT_WORDS.test(normalizedText)) {
+                        return { matched: false };
+                    }
+
+                    const regex = /^(?:(?:hey|hi|hello)\s+)?(?:please\s+)?(?:open(?:\s+up)?|launch|start|can\s+you\s+(?:open|launch)|take\s+me\s+to)\s+(.+)$/i;
                     const m = normalizedText.match(regex);
                     if (m && m[1]) {
-                        const app = m[1].replace(FILLER_WORDS, "").trim();
-                        if (app) return { matched: true, parameters: { app } };
+                        const rawApp = m[1].replace(FILLER_WORDS, "").trim();
+                        const app = EntityNormalizer.normalizeEntity(rawApp);
+                        if (app) return { matched: true, confidence: 1.0, parameters: { app } };
                     }
 
                     // Legacy keyword shorthand used by integration tests
                     if (normalizedText === "openapp") {
-                        return { matched: true, parameters: { app: "notepad" } };
+                        return { matched: true, confidence: 1.0, parameters: { app: "notepad" } };
                     }
 
                     return { matched: false };
@@ -95,11 +111,12 @@ export class AppsPlugin implements IPlugin {
                         return { matched: false };
                     }
 
-                    const regex = /^(?:close|stop|kill|quit|exit)\s+(.+)$/i;
+                    const regex = /^(?:(?:hey|hi|hello)\s+)?(?:please\s+)?(?:close|stop|kill|quit|exit)\s+(.+)$/i;
                     const m = normalizedText.match(regex);
                     if (m && m[1]) {
-                        const app = m[1].replace(FILLER_WORDS, "").trim();
-                        if (app) return { matched: true, parameters: { app } };
+                        const rawApp = m[1].replace(FILLER_WORDS, "").trim();
+                        const app = EntityNormalizer.normalizeEntity(rawApp);
+                        if (app) return { matched: true, confidence: 1.0, parameters: { app } };
                     }
 
                     // Legacy keyword shorthand used by integration tests

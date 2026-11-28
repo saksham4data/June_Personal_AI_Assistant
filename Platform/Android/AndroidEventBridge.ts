@@ -7,6 +7,7 @@ import {
     IntentRecognizedEvent,
     SpeakResponseEvent,
     TaskFailedEvent,
+    EventOptions,
 } from "../../Shared/Models/Events/SystemEvents.js";
 
 export type AndroidOutboundEvent =
@@ -15,28 +16,38 @@ export type AndroidOutboundEvent =
         intentName: string;
         parameters: Record<string, any>;
         confidence: number;
+        sessionId?: string;
+        turnId?: string;
     }
     | {
         type: "speakResponse";
         text: string;
+        sessionId?: string;
+        turnId?: string;
     }
     | {
         type: "actionRequested";
         actionName: string;
         parameters: Record<string, any>;
         taskId: string;
+        sessionId?: string;
+        turnId?: string;
     }
     | {
         type: "actionCompleted";
         taskId: string;
         success: boolean;
         result?: any;
+        sessionId?: string;
+        turnId?: string;
     }
     | {
         type: "taskFailed";
         taskId: string;
         intentName: string;
         reason: string;
+        sessionId?: string;
+        turnId?: string;
     };
 
 export interface AndroidEventBridgeCallbacks {
@@ -53,12 +64,12 @@ export class AndroidEventBridge {
         this.initializeSubscriptions();
     }
 
-    public submitTextInput(text: string): void {
-        this.runtime.publishUserInput(text, "android");
+    public submitTextInput(text: string): string {
+        return this.runtime.publishUserInput(text, "android");
     }
 
-    public completeAction(taskId: string, success: boolean, result?: any): void {
-        this.runtime.eventBus.publish(new ActionCompletedEvent({ taskId, success, result }));
+    public completeAction(taskId: string, success: boolean, result?: any, options?: EventOptions): void {
+        this.runtime.eventBus.publish(new ActionCompletedEvent({ taskId, success, result }, options));
     }
 
     public dispose(): void {
@@ -76,6 +87,8 @@ export class AndroidEventBridge {
                 intentName: intentEvent.payload.intentName,
                 parameters: intentEvent.payload.parameters,
                 confidence: intentEvent.payload.confidence,
+                sessionId: intentEvent.sessionId,
+                turnId: intentEvent.turnId,
             });
         });
 
@@ -84,6 +97,8 @@ export class AndroidEventBridge {
             this.callbacks.onEvent({
                 type: "speakResponse",
                 text: speakEvent.payload.text,
+                sessionId: speakEvent.sessionId,
+                turnId: speakEvent.turnId,
             });
         });
 
@@ -94,6 +109,8 @@ export class AndroidEventBridge {
                 actionName: actionEvent.payload.actionName,
                 parameters: actionEvent.payload.parameters,
                 taskId: actionEvent.payload.taskId,
+                sessionId: actionEvent.sessionId,
+                turnId: actionEvent.turnId,
             });
         });
 
@@ -104,6 +121,8 @@ export class AndroidEventBridge {
                 taskId: completedEvent.payload.taskId,
                 success: completedEvent.payload.success,
                 result: completedEvent.payload.result,
+                sessionId: completedEvent.sessionId,
+                turnId: completedEvent.turnId,
             });
         });
 
@@ -114,6 +133,8 @@ export class AndroidEventBridge {
                 taskId: failedEvent.payload.taskId,
                 intentName: failedEvent.payload.intentName,
                 reason: failedEvent.payload.reason,
+                sessionId: failedEvent.sessionId,
+                turnId: failedEvent.turnId,
             });
         });
     }

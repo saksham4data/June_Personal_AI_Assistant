@@ -1,6 +1,7 @@
 import { IEventBus } from "../../Shared/Interfaces/IEventBus.js";
 import { SystemEventTypes } from "../../Shared/Constants/EventTypes.js";
 import { TaskFailedEvent, SystemErrorEvent, SpeakResponseEvent } from "../../Shared/Models/Events/SystemEvents.js";
+import { createLogger, Logger } from "../Logging/Logger.js";
 
 /**
  * Centralized Error Handler.
@@ -18,8 +19,10 @@ import { TaskFailedEvent, SystemErrorEvent, SpeakResponseEvent } from "../../Sha
 export class ErrorHandler {
     private errorLog: Array<{ timestamp: number; module: string; message: string }> = [];
     private maxLogSize = 500;
+    private logger: Logger;
 
-    constructor(private eventBus: IEventBus) {
+    constructor(private eventBus: IEventBus, logger?: Logger) {
+        this.logger = logger ?? createLogger("ErrorHandler");
         this.initializeSubscriptions();
     }
 
@@ -37,7 +40,7 @@ export class ErrorHandler {
 
     private handleTaskFailure(payload: { taskId: string; intentName: string; reason: string }): void {
         const message = `Task "${payload.intentName}" failed: ${payload.reason}`;
-        console.error(`[ErrorHandler] ${message}`);
+        this.logger.error(message);
 
         this.appendLog("TaskManager", message);
 
@@ -49,7 +52,7 @@ export class ErrorHandler {
 
     private handleSystemError(payload: { module: string; message: string; error?: unknown }): void {
         const message = `[${payload.module}] ${payload.message}`;
-        console.error(`[ErrorHandler] System Error: ${message}`, payload.error ?? "");
+        this.logger.error(message, payload.error);
 
         this.appendLog(payload.module, payload.message);
     }

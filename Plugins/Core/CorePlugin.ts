@@ -1,10 +1,12 @@
 import { IPlugin, IAction } from "../../Shared/Interfaces/IPlugin.js";
 import { IBaseIntent } from "../../Shared/Models/Intents/BaseIntent.js";
+import { IdentityIntent, GreetingIntent, UnknownIntent } from "../../Shared/Models/Intents/SystemIntents.js";
 
 /**
  * CorePlugin.
  *
  * Provides built-in responses for intents that no other plugin handles:
+ *   - IdentityIntent  → speaks June's documented assistant identity
  *   - GreetingIntent  → speaks a greeting
  *   - UnknownIntent   → speaks a fallback message
  *
@@ -18,13 +20,20 @@ export class CorePlugin implements IPlugin {
     public version = "1.0.0";
 
     public getIntents(): IBaseIntent[] {
-        // CorePlugin does not introduce new intents — it handles existing
-        // system intents (GreetingIntent, UnknownIntent) defined in
-        // Shared/Models/Intents/SystemIntents.ts and registered by IntentEngine.
-        return [];
+        return [
+            new IdentityIntent(),
+            new GreetingIntent(),
+            new UnknownIntent()
+        ];
     }
 
     public planIntent(intent: IBaseIntent): IAction[] | undefined {
+        if (intent.name === "IdentityIntent") {
+            return [
+                { actionName: "SpeakAction", parameters: { text: "I am June, your personal AI companion." } }
+            ];
+        }
+
         if (intent.name === "GreetingIntent") {
             return [
                 { actionName: "SpeakAction", parameters: { text: "Hello! How can I help you?" } }

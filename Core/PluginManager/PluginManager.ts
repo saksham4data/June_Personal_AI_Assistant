@@ -1,11 +1,15 @@
 import { IPlugin } from "../../Shared/Interfaces/IPlugin.js";
 import { IBaseIntent } from "../../Shared/Models/Intents/BaseIntent.js";
 import { IntentEngine } from "../Intent/IntentEngine.js";
+import { createLogger, Logger } from "../Logging/Logger.js";
 
 export class PluginManager {
     private plugins: IPlugin[] = [];
+    private logger: Logger;
 
-    constructor(private intentEngine: IntentEngine) {}
+    constructor(private intentEngine: IntentEngine, logger?: Logger) {
+        this.logger = logger ?? createLogger("PluginManager");
+    }
 
     public registerPlugin(plugin: IPlugin): void {
         this.plugins.push(plugin);
@@ -16,10 +20,11 @@ export class PluginManager {
             this.intentEngine.registerIntent(intent);
         });
         
-        console.log(`[PluginManager] Registered plugin: ${plugin.name} v${plugin.version}`);
+        this.logger.info(`Registered plugin: ${plugin.name} v${plugin.version}`);
     }
 
     public getPlugins(): IPlugin[] {
         return this.plugins;
     }
 }
+

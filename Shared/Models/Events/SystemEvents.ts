@@ -1,97 +1,160 @@
 import { IEvent } from "../../Interfaces/IEventBus.js";
+import { SystemEventTypes, SystemEventType } from "../../Constants/EventTypes.js";
 
-export class UserInputReceivedEvent implements IEvent {
-    public readonly type = "UserInputReceived";
-    public readonly timestamp = Date.now();
-    
-    constructor(public payload: { text: string; source: string }) {}
+export interface EventOptions {
+    sessionId?: string;
+    turnId?: string;
+    originId?: string;
 }
 
-export class IntentRecognizedEvent implements IEvent {
-    public readonly type = "IntentRecognized";
-    public readonly timestamp = Date.now();
-    
-    constructor(public payload: { intentName: string; parameters: Record<string, any>; confidence: number }) {}
+export abstract class BaseEvent implements IEvent {
+    public abstract readonly type: SystemEventType | string;
+    public abstract payload: any;
+    public readonly timestamp: number = Date.now();
+    public sessionId?: string;
+    public turnId?: string;
+    public originId?: string;
+
+    constructor(options?: EventOptions) {
+        if (options) {
+            this.sessionId = options.sessionId;
+            this.turnId = options.turnId;
+            this.originId = options.originId;
+        }
+    }
 }
 
-export class ParseErrorEvent implements IEvent {
-    public readonly type = "ParseError";
-    public readonly timestamp = Date.now();
-    
-    constructor(public payload: { originalText: string; error: string }) {}
+export class UserInputReceivedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.UserInputReceived;
+    constructor(public payload: { text: string; source: string }, options?: EventOptions) {
+        super(options);
+    }
 }
 
-export class ContextUpdatedEvent implements IEvent {
-    public readonly type = "ContextUpdated";
-    public readonly timestamp = Date.now();
-    
-    constructor(public payload: { key: string; value: any }) {}
+export class IntentRecognizedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.IntentRecognized;
+    constructor(
+        public payload: { intentName: string; parameters: Record<string, any>; confidence: number },
+        options?: EventOptions
+    ) {
+        super(options);
+    }
 }
 
-export class MemoryStoredEvent implements IEvent {
-    public readonly type = "MemoryStored";
-    public readonly timestamp = Date.now();
-    
-    constructor(public payload: { storeType: string; key: string; value: any }) {}
+export class AmbiguityDetectedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.AmbiguityDetected;
+    constructor(
+        public payload: {
+            kind: "multi_intent" | "missing_param" | "ambiguous_target";
+            utterance: string;
+            clauses?: string[];
+            clarificationPrompt: string;
+        },
+        options?: EventOptions
+    ) {
+        super(options);
+    }
 }
 
-export class PreferenceChangedEvent implements IEvent {
-    public readonly type = "PreferenceChanged";
-    public readonly timestamp = Date.now();
-    
-    constructor(public payload: { key: string; value: any }) {}
+export class ParseErrorEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.ParseError;
+    constructor(public payload: { originalText: string; error: string }, options?: EventOptions) {
+        super(options);
+    }
 }
 
-export class AudioSessionStartedEvent implements IEvent {
-    public readonly type = "AudioSessionStarted";
-    public readonly timestamp = Date.now();
-    constructor(public payload: { source: string } = { source: "unknown" }) {}
+export class ContextUpdatedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.ContextUpdated;
+    constructor(public payload: { key: string; value: any }, options?: EventOptions) {
+        super(options);
+    }
 }
 
-export class AudioSessionEndedEvent implements IEvent {
-    public readonly type = "AudioSessionEnded";
-    public readonly timestamp = Date.now();
-    constructor(public payload: {} = {}) {}
+export class MemoryStoredEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.MemoryStored;
+    constructor(public payload: { storeType: string; key: string; value: any }, options?: EventOptions) {
+        super(options);
+    }
 }
 
-export class WakeWordDetectedEvent implements IEvent {
-    public readonly type = "WakeWordDetected";
-    public readonly timestamp = Date.now();
-    constructor(public payload: { confidence: number } = { confidence: 1.0 }) {}
+export class PreferenceChangedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.PreferenceChanged;
+    constructor(public payload: { key: string; value: any }, options?: EventOptions) {
+        super(options);
+    }
 }
 
-export class SpeakResponseEvent implements IEvent {
-    public readonly type = "SpeakResponse";
-    public readonly timestamp = Date.now();
-    constructor(public payload: { text: string }) {}
+export class AudioSessionStartedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.AudioSessionStarted;
+    constructor(public payload: { source: string } = { source: "unknown" }, options?: EventOptions) {
+        super(options);
+    }
 }
 
-export class ActionRequestedEvent implements IEvent {
-    public readonly type = "ActionRequested";
-    public readonly timestamp = Date.now();
-    constructor(public payload: { actionName: string; parameters: Record<string, any>; taskId: string }) {}
+export class AudioSessionEndedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.AudioSessionEnded;
+    constructor(public payload: {} = {}, options?: EventOptions) {
+        super(options);
+    }
 }
 
-export class ActionCompletedEvent implements IEvent {
-    public readonly type = "ActionCompleted";
-    public readonly timestamp = Date.now();
-    constructor(public payload: { taskId: string; success: boolean; result?: any }) {}
+export class WakeWordDetectedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.WakeWordDetected;
+    constructor(public payload: { confidence: number } = { confidence: 1.0 }, options?: EventOptions) {
+        super(options);
+    }
 }
 
-export class VisualDataReceivedEvent implements IEvent {
-    public readonly type = "VisualDataReceived";
-    public readonly timestamp = Date.now();
-    constructor(public payload: { imageBuffer: any; source: string }) {}
+export class SpeakResponseEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.SpeakResponse;
+    constructor(public payload: { text: string }, options?: EventOptions) {
+        super(options);
+    }
 }
 
-export class TaskFailedEvent implements IEvent {
-    public readonly type = "TaskFailed";
-    public readonly timestamp = Date.now();
-    constructor(public payload: { taskId: string; intentName: string; reason: string }) {}
+export class ActionRequestedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.ActionRequested;
+    constructor(
+        public payload: { actionName: string; parameters: Record<string, any>; taskId: string },
+        options?: EventOptions
+    ) {
+        super(options);
+    }
 }
 
-export class SystemErrorEvent implements IEvent {
-    public readonly type = "SystemError";
-    public readonly timestamp = Date.now();
-    constructor(public payload: { module: string; message: string; error?: unknown }) {}
+export class ActionCompletedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.ActionCompleted;
+    constructor(
+        public payload: { taskId: string; success: boolean; result?: any },
+        options?: EventOptions
+    ) {
+        super(options);
+    }
+}
+
+export class VisualDataReceivedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.VisualDataReceived;
+    constructor(public payload: { imageBuffer: any; source: string }, options?: EventOptions) {
+        super(options);
+    }
+}
+
+export class TaskFailedEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.TaskFailed;
+    constructor(
+        public payload: { taskId: string; intentName: string; reason: string },
+        options?: EventOptions
+    ) {
+        super(options);
+    }
+}
+
+export class SystemErrorEvent extends BaseEvent {
+    public readonly type: SystemEventType = SystemEventTypes.SystemError;
+    constructor(
+        public payload: { module: string; message: string; error?: unknown },
+        options?: EventOptions
+    ) {
+        super(options);
+    }
 }
