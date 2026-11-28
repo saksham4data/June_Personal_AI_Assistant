@@ -2,6 +2,7 @@ import { IMemoryStore } from "../../Shared/Interfaces/IMemoryStore.js";
 import { IEventBus } from "../../Shared/Interfaces/IEventBus.js";
 import { ILifecycle } from "../../Shared/Interfaces/ILifecycle.js";
 import { MemoryStoredEvent } from "../../Shared/Models/Events/SystemEvents.js";
+import { createLogger, Logger } from "../Logging/Logger.js";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -18,8 +19,10 @@ export class PersistentMemory implements IMemoryStore, ILifecycle {
     private storeFilePath: string;
     private saveTimer: ReturnType<typeof setTimeout> | null = null;
     private readonly DEBOUNCE_MS = 500;
+    private logger: Logger;
 
-    constructor(private eventBus: IEventBus, dataDir: string = "Data") {
+    constructor(private eventBus: IEventBus, dataDir: string = "Data", logger?: Logger) {
+        this.logger = logger ?? createLogger("PersistentMemory");
         this.storeFilePath = path.join(process.cwd(), dataDir, "store.json");
         this.loadFromDisk();
     }
@@ -36,7 +39,7 @@ export class PersistentMemory implements IMemoryStore, ILifecycle {
                 const parsed = JSON.parse(data) as Record<string, unknown>;
                 this.store = new Map(Object.entries(parsed));
             } catch (error) {
-                console.error("[PersistentMemory] Error reading store:", error);
+                this.logger.error("Error reading store:", error);
             }
         }
     }
@@ -60,7 +63,7 @@ export class PersistentMemory implements IMemoryStore, ILifecycle {
             const obj = Object.fromEntries(this.store);
             fs.writeFileSync(this.storeFilePath, JSON.stringify(obj, null, 2));
         } catch (error) {
-            console.error("[PersistentMemory] Error writing store:", error);
+            this.logger.error("Error writing store:", error);
         }
     }
 

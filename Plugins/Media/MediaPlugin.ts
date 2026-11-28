@@ -1,5 +1,6 @@
 import { IPlugin, IAction } from "../../Shared/Interfaces/IPlugin.js";
 import { IBaseIntent } from "../../Shared/Models/Intents/BaseIntent.js";
+import { EntityNormalizer } from "../../Core/Intelligence/EntityNormalizer.js";
 
 /**
  * Media content words that identify a play/start/resume as a media action.
@@ -36,31 +37,53 @@ export class MediaPlugin implements IPlugin {
                 confidence: 1.0,
                 parameters: {},
                 llmExecutable: true,
-                llmDescription: "Plays or resumes media, optionally targeting a specific app (e.g. play some music on spotify)",
+                llmDescription: "Plays or resumes media, optionally targeting a specific app and/or artist, track or search query (e.g. play Twenty One Pilots on Spotify, play some music)",
                 parametersSchema: {
                     type: "object",
                     properties: {
-                        app: { type: "string", description: "Optional name of the app to play media on (e.g., spotify, youtube)" }
+                        app: { type: "string", description: "Optional name of the app to play media on (e.g., spotify, youtube)" },
+                        query: { type: "string", description: "Optional artist, track, or media query to search and play" }
                     }
                 },
                 match: (normalizedText: string) => {
-                    // Pattern: "play/start [some] <content> [on <app>]"
-                    // Captures optional app name after "on".
-                    // Examples: "play music", "start some music on Spotify", "play videos on YouTube"
-                    const playRegex = new RegExp(
-                        `^(?:play|start)\\s+(?:some\\s+)?${MEDIA_CONTENT}(?:\\s+on\\s+(.+))?$`,
-                        "i"
-                    );
-                    let m = normalizedText.match(playRegex);
-                    if (m) {
-                        const app = m[1]?.trim();
-                        return { matched: true, parameters: app ? { app } : {} };
+                    // Pattern: "play/start [playing] [some/the] <content> [on <app>]"
+                    // Examples: "can you play Twenty One Pilots on Spotify", "play music on spotify", "play Twenty One Pilots", "play music"
+                    const prefixRegex = /^(?:(?:hey|hi|hello)\s+)?(?:(?:can|could|will)\s+you\s+)?(?:please\s+)?(?:play|start(?:\s+playing)?)\s+(.+)$/i;
+                    const match = normalizedText.match(prefixRegex);
+                    if (match && match[1]) {
+                        let rest = match[1].trim();
+                        let app: string | undefined;
+                        let query: string | undefined;
+
+                        const onAppMatch = rest.match(/^(?:(.*?)\s+)?on\s+([a-zA-Z0-9_\s]+)$/i);
+                        if (onAppMatch) {
+                            const rawTarget = onAppMatch[1]?.trim();
+                            const rawApp = onAppMatch[2]?.trim();
+                            if (rawApp) {
+                                app = EntityNormalizer.normalizeEntity(rawApp);
+                            }
+                            rest = rawTarget || "";
+                        }
+
+                        const genericMediaRegex = /^(?:(?:some|the)\s+)?(?:music|songs?|videos?|podcast|playlist|media|something|playback)$/i;
+                        if (rest.length > 0 && !genericMediaRegex.test(rest)) {
+                            const cleanQuery = rest.replace(/^(?:some|the)\s+/i, "").trim();
+                            if (cleanQuery.length > 0) {
+                                query = cleanQuery;
+                            }
+                        }
+
+                        const parameters: Record<string, any> = {};
+                        if (app) parameters.app = app;
+                        if (query) parameters.query = query;
+
+                        return { matched: true, confidence: 1.0, parameters };
                     }
 
                     // Pattern: "resume [<content>]"
                     // Examples: "resume", "resume music", "resume playback"
-                    if (/^resume(?:\s+(?:music|playback|playing|songs?|videos?|podcast|media))?$/.test(normalizedText)) {
-                        return { matched: true, parameters: {} };
+                    if (/^(?:(?:hey|hi|hello)\s+)?(?:please\s+)?resume(?:\s+(?:music|playback|playing|songs?|videos?|podcast|media))?$/i.test(normalizedText)) {
+                        return { matched: true, confidence: 1.0, parameters: {} };
                     }
 
                     // Legacy shortcuts preserved for backward compatibility
@@ -69,7 +92,7 @@ export class MediaPlugin implements IPlugin {
                         normalizedText === "playmedia" ||
                         normalizedText.includes("play something")
                     ) {
-                        return { matched: true, parameters: {} };
+                        return { matched: true, confidence: 1.0, parameters: {} };
                     }
 
                     return { matched: false };
@@ -141,6 +164,7 @@ export class MediaPlugin implements IPlugin {
     public planIntent(intent: IBaseIntent): IAction[] | undefined {
         if (intent.name === "PlayMediaIntent") {
             const app = intent.parameters["app"] as string | undefined;
+            const query = intent.parameters["query"] as string | undefined;
             const parameters: Record<string, any> = {};
             if (app) {
                 parameters.app = app;
@@ -149,6 +173,9 @@ export class MediaPlugin implements IPlugin {
                 if (packageName) {
                     parameters.packageName = packageName;
                 }
+            }
+            if (query) {
+                parameters.query = query;
             }
             return [
                 { actionName: "PlayMediaAction", parameters }

@@ -4,6 +4,7 @@ import { IntentEngine } from "../Intent/IntentEngine.js";
 import { LLMDecision } from "../../Shared/Models/LLM/LLMDecision.js";
 import { IBaseIntent } from "../../Shared/Models/Intents/BaseIntent.js";
 import { EntityNormalizer } from "./EntityNormalizer.js";
+import { createLogger, Logger } from "../Logging/Logger.js";
 
 /**
  * The flat wire-format we request from Gemini via responseSchema.
@@ -28,6 +29,7 @@ interface GeminiWireDecision {
 const CONVERSATION_SENTINEL = "none";
 
 export class LLMEngine {
+    private logger: Logger = createLogger("LLMEngine");
     private provider: ILLMProvider | undefined;
     private history: LLMMessage[] = [];
     private readonly MAX_HISTORY = 10;
@@ -156,14 +158,14 @@ export class LLMEngine {
 
         // ── 4. Call provider ──────────────────────────────────────────────
         try {
-            console.log(`[LLMEngine] Querying provider: ${this.provider!.name}`);
+            this.logger.info(`Querying provider: ${this.provider!.name}`);
 
             const wire = await this.provider!.generateStructuredDecision<GeminiWireDecision>(
                 messages,
                 wireSchema
             );
 
-            console.log(`[LLMEngine] Raw wire response: ${JSON.stringify(wire)}`);
+            this.logger.debug(`Raw wire response: ${JSON.stringify(wire)}`);
 
             // ── 5. Map wire response -> clean LLMDecision ─────────────────
             const decision = this.mapWireToDecision(wire, allowedIntentNames, executableIntents);
@@ -176,7 +178,7 @@ export class LLMEngine {
             return decision;
 
         } catch (error) {
-            console.error("[LLMEngine] Provider call failed:", error);
+            this.logger.error("Provider call failed:", { error: String(error) });
             this.history.pop(); // Roll back the user message
             return null;
         }
@@ -217,8 +219,8 @@ export class LLMEngine {
 
         // Validate: must be in the current allowlist (defence in depth)
         if (!allowedIntentNames.includes(intentName)) {
-            console.warn(
-                `[LLMEngine] Rejecting intentName "${intentName}" - not in allowlist ` +
+            this.logger.warn(
+                `Rejecting intentName "${intentName}" - not in allowlist ` +
                 `[${allowedIntentNames.join(", ")}]. Downgrading to conversation.`
             );
             return {
@@ -237,8 +239,8 @@ export class LLMEngine {
                 return v === undefined || v === null || v === "";
             });
             if (missing.length > 0) {
-                console.warn(
-                    `[LLMEngine] Intent "${intentName}" missing required params [${missing.join(", ")}]. ` +
+                this.logger.warn(
+                    `Intent "${intentName}" missing required params [${missing.join(", ")}]. ` +
                     `Downgrading to conversation.`
                 );
                 return {
@@ -277,7 +279,7 @@ export class LLMEngine {
         try {
             return await this.provider!.generateStructuredDecision<T>(messages, schema);
         } catch (error) {
-            console.error("[LLMEngine] extractStructuredIntent failed:", error);
+            this.logger.error("extractStructuredIntent failed:", { error: String(error) });
             return null;
         }
     }

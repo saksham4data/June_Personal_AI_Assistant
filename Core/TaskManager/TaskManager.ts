@@ -3,11 +3,14 @@ import { SystemEventTypes } from "../../Shared/Constants/EventTypes.js";
 import { TaskPlan } from "../../Shared/Models/Tasks/TaskPlan.js";
 import { ActionEngine } from "../ActionEngine/ActionEngine.js";
 import { ActionCompletedEvent, TaskFailedEvent } from "../../Shared/Models/Events/SystemEvents.js";
+import { createLogger, Logger } from "../Logging/Logger.js";
+import { ILifecycle } from "../../Shared/Interfaces/ILifecycle.js";
 
-export class TaskManager {
+export class TaskManager implements ILifecycle {
     private activePlans: Map<string, TaskPlan> = new Map();
     private actionTimers: Map<string, NodeJS.Timeout> = new Map();
     private timeoutMs: number;
+    private logger: Logger = createLogger("TaskManager");
 
     constructor(
         private eventBus: IEventBus,
@@ -26,7 +29,11 @@ export class TaskManager {
     }
 
     public executePlan(plan: TaskPlan): void {
-        console.log(`[TaskManager] Starting execution for Plan: ${plan.taskId}`);
+        this.logger.info(`Starting execution for Plan: ${plan.taskId}`, {
+            sessionId: plan.sessionId,
+            turnId: plan.turnId,
+            taskId: plan.taskId
+        });
         this.activePlans.set(plan.taskId, plan);
         this.executeNextStep(plan.taskId);
     }
@@ -38,7 +45,11 @@ export class TaskManager {
         if (!plan) return;
 
         if (plan.isComplete()) {
-            console.log(`[TaskManager] Plan ${taskId} completed successfully.`);
+            this.logger.info(`Plan ${taskId} completed successfully.`, {
+                sessionId: plan.sessionId,
+                turnId: plan.turnId,
+                taskId
+            });
             this.activePlans.delete(taskId);
             return;
         }
@@ -50,7 +61,10 @@ export class TaskManager {
             }, this.timeoutMs);
             this.actionTimers.set(taskId, timer);
 
-            this.actionEngine.requestAction(nextAction, taskId);
+            this.actionEngine.requestAction(nextAction, taskId, {
+                sessionId: plan.sessionId,
+                turnId: plan.turnId
+            });
         }
     }
 
@@ -59,13 +73,20 @@ export class TaskManager {
         const plan = this.activePlans.get(taskId);
         if (!plan) return;
 
-        console.error(`[TaskManager] Action timed out after ${this.timeoutMs}ms for task ${taskId}. Emitting TaskFailedEvent.`);
+        this.logger.error(`Action timed out after ${this.timeoutMs}ms for task ${taskId}. Emitting TaskFailedEvent.`, {
+            sessionId: plan.sessionId,
+            turnId: plan.turnId,
+            taskId
+        });
         this.activePlans.delete(taskId);
 
         this.eventBus.publish(new TaskFailedEvent({
             taskId,
             intentName: plan.intentName,
             reason: `Action timed out after ${this.timeoutMs}ms.`
+        }, {
+            sessionId: plan.sessionId,
+            turnId: plan.turnId
         }));
     }
 
@@ -76,12 +97,16 @@ export class TaskManager {
 
         // B15 Fix: If taskId is not active/known, ignore it without emitting TaskFailedEvent
         if (!plan) {
-            console.warn(`[TaskManager] Ignoring completion for unknown or inactive taskId: ${taskId}`);
+            this.logger.warn(`Ignoring completion for unknown or inactive taskId: ${taskId}`, { taskId });
             return;
         }
 
         if (!success) {
-            console.error(`[TaskManager] Action failed for plan ${taskId}. Emitting TaskFailedEvent.`);
+            this.logger.error(`Action failed for plan ${taskId}. Emitting TaskFailedEvent.`, {
+                sessionId: plan.sessionId,
+                turnId: plan.turnId,
+                taskId
+            });
             this.activePlans.delete(taskId);
 
             // Route failure through the centralized error pipeline
@@ -89,6 +114,9 @@ export class TaskManager {
                 taskId,
                 intentName: plan.intentName,
                 reason: "An action in the plan could not be completed."
+            }, {
+                sessionId: plan.sessionId,
+                turnId: plan.turnId
             }));
             return;
         }

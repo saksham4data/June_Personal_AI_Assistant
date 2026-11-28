@@ -25,8 +25,12 @@ import { ITTSProvider } from "../Shared/Interfaces/ISpeechProviders.js";
 import { ILLMProvider } from "../Shared/Interfaces/ILLMProvider.js";
 import { LLMEngine } from "./Intelligence/LLMEngine.js";
 import { SpeakResponseEvent, UserInputReceivedEvent } from "../Shared/Models/Events/SystemEvents.js";
+import { createLogger, Logger, LogLevel } from "./Logging/Logger.js";
+import { LifecycleManager, LifecycleStage } from "./Lifecycle/LifecycleManager.js";
 
 export interface JuneRuntimeOptions {
+    sessionId?: string;
+    logLevel?: LogLevel;
     dataDir?: string;
     plugins?: IPlugin[];
     ttsProvider?: ITTSProvider;
@@ -37,6 +41,9 @@ export interface JuneRuntimeOptions {
 }
 
 export interface JuneRuntime {
+    sessionId: string;
+    logger: Logger;
+    lifecycleManager: LifecycleManager;
     eventBus: IEventBus;
     commandParser: CommandParser;
     intentEngine: IntentEngine;
@@ -53,29 +60,30 @@ export interface JuneRuntime {
     windowsAdapter?: WindowsAdapter;
     audioSessionManager?: AudioSessionManager;
     textToSpeech?: TextToSpeech;
-    publishUserInput(text: string, source?: string): void;
-    executeCommand(text: string, source?: string): Promise<void>;
+    publishUserInput(text: string, source?: string, turnId?: string): string;
+    executeCommand(text: string, source?: string, turnId?: string): Promise<void>;
     shutdown(): Promise<void>;
 }
 
 export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime {
+    const sessionId = options.sessionId ?? crypto.randomUUID();
+    const runtimeLogger = createLogger("Runtime", { sessionId });
+    if (options.logLevel) {
+        runtimeLogger.setLevel(options.logLevel);
+    }
     const eventBus = new EventBus();
-
-    eventBus.use((_event, next) => {
-        next();
-    });
 
     const commandParser = new CommandParser();
     const intentEngine = new IntentEngine(eventBus);
     const llmEngine = new LLMEngine(eventBus, intentEngine, options.llmProvider);
-    const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine, llmEngine);
     const contextEngine = new ContextEngine(eventBus);
+    const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine, llmEngine, contextEngine);
     const actionEngine = new ActionEngine(eventBus);
     const taskManager = new TaskManager(eventBus, actionEngine, options.actionTimeoutMs ?? 5000);
-    const errorHandler = new ErrorHandler(eventBus);
-    const persistentMemory = new PersistentMemory(eventBus, options.dataDir);
+    const errorHandler = new ErrorHandler(eventBus, createLogger("ErrorHandler", { sessionId }));
+    const persistentMemory = new PersistentMemory(eventBus, options.dataDir, createLogger("PersistentMemory", { sessionId }));
     const preferenceSystem = new PreferenceSystem(persistentMemory, eventBus);
-    const pluginManager = new PluginManager(intentEngine);
+    const pluginManager = new PluginManager(intentEngine, createLogger("PluginManager", { sessionId }));
     const planner = new Planner(eventBus, pluginManager, (plan) => {
         taskManager.executePlan(plan);
     });
@@ -116,6 +124,21 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         pluginManager.registerPlugin(plugin);
     });
 
+    const lifecycleManager = new LifecycleManager(createLogger("LifecycleManager", { sessionId }));
+    lifecycleManager.register("EventBus", eventBus, LifecycleStage.INFRASTRUCTURE);
+    lifecycleManager.register("PersistentMemory", persistentMemory, LifecycleStage.STORAGE);
+    lifecycleManager.register("TaskManager", taskManager, LifecycleStage.WORKFLOW);
+    if (windowsAdapter) {
+        lifecycleManager.register("WindowsAdapter", windowsAdapter, LifecycleStage.PLATFORM);
+    }
+    if (options.ttsProvider) {
+        lifecycleManager.register("TTSProvider", {
+            shutdown: async () => {
+                await options.ttsProvider!.stop();
+            }
+        }, LifecycleStage.IO);
+    }
+
     if (options.onSpeakResponse) {
         eventBus.subscribe(SystemEventTypes.SpeakResponse, (event) => {
             const speakEvent = event as SpeakResponseEvent;
@@ -124,6 +147,9 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
     }
 
     return {
+        sessionId,
+        logger: runtimeLogger,
+        lifecycleManager,
         eventBus,
         commandParser,
         intentEngine,
@@ -140,10 +166,14 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         windowsAdapter,
         audioSessionManager,
         textToSpeech,
-        publishUserInput(text: string, source: string = "unknown"): void {
-            eventBus.publish(new UserInputReceivedEvent({ text, source }));
+        publishUserInput(text: string, source: string = "unknown", turnId?: string): string {
+            const activeTurnId = turnId ?? crypto.randomUUID();
+            eventBus.publish(new UserInputReceivedEvent({ text, source }, { sessionId, turnId: activeTurnId }));
+            return activeTurnId;
         },
-        async executeCommand(text: string, source: string = "unknown"): Promise<void> {
+        async executeCommand(text: string, source: string = "unknown", turnId?: string): Promise<void> {
+            const activeTurnId = turnId ?? crypto.randomUUID();
+            const context = { sessionId, turnId: activeTurnId };
             return new Promise<void>(async (resolve) => {
                 let settled = false;
                 const settle = () => {
@@ -178,9 +208,9 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
                     })
                 );
 
-                eventBus.publish(new UserInputReceivedEvent({ text, source }));
+                eventBus.publish(new UserInputReceivedEvent({ text, source }, context));
                 try {
-                    await conversationManager.handleUserInput(text);
+                    await conversationManager.handleUserInput(text, context);
                     setTimeout(() => {
                         if (taskManager.getActivePlanCount() === 0) {
                             settle();
@@ -192,15 +222,7 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
             });
         },
         async shutdown(): Promise<void> {
-            if (options.ttsProvider) {
-                await options.ttsProvider.stop();
-            }
-            if (windowsAdapter) {
-                await windowsAdapter.shutdown();
-            }
-            taskManager.shutdown();
-            await eventBus.shutdown();
-            await persistentMemory.shutdown();
+            await lifecycleManager.shutdown();
         },
     };
 }

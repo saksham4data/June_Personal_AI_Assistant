@@ -4,7 +4,7 @@ export interface IBaseIntent {
     parameters: Record<string, any>;
     
     // Optional pattern matcher for deterministic resolution
-    match?: (text: string) => { matched: boolean; parameters?: Record<string, any> };
+    match?: (text: string) => { matched: boolean; confidence?: number; parameters?: Record<string, any> };
 
     // LLM Capability Flags
     llmExecutable?: boolean;

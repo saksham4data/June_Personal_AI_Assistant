@@ -4,6 +4,8 @@ import { SystemEventTypes } from "../../Shared/Constants/EventTypes.js";
 import { SystemErrorEvent } from "../../Shared/Models/Events/SystemEvents.js";
 import * as crypto from "crypto";
 
+import { createLogger, Logger } from "../Logging/Logger.js";
+
 /**
  * Middleware function signature.
  * Receives an event and a `next` callback. Call `next()` to continue
@@ -27,6 +29,7 @@ export class EventBus implements IEventBus, ILifecycle {
     private eventLog: Array<{ type: string; timestamp: number }> = [];
     private maxLogSize = 1000;
     private active = true;
+    private logger: Logger = createLogger("EventBus");
 
     /**
      * Register a middleware function that runs before every publish.
@@ -86,7 +89,11 @@ export class EventBus implements IEventBus, ILifecycle {
     }
 
     private handleSubscriberError(event: IEvent, error: unknown): void {
-        console.error(`[EventBus] Error in subscriber for "${event.type}":`, error);
+        const errorDetails = error instanceof Error ? error.stack ?? error.message : String(error);
+        this.logger.error(`Error in subscriber for "${event.type}": ${errorDetails}`, {
+            sessionId: event.sessionId,
+            turnId: event.turnId
+        });
         if (event.type !== SystemEventTypes.SystemError && this.active) {
             const errorMessage = error instanceof Error ? error.message : String(error);
             this.publish(new SystemErrorEvent({
