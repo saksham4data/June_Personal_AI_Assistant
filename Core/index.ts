@@ -4,9 +4,9 @@ import * as readline from "readline";
 
 console.log("\n  June AI - Initializing...\n");
 
-const llmProvider = process.env.GEMINI_API_KEY ? new GeminiProvider(process.env.GEMINI_API_KEY, "gemini-3.5-flash") : undefined;
+const llmProvider = process.env.GEMINI_API_KEY ? new GeminiProvider(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL) : undefined;
 if (llmProvider) {
-    console.log(`  [LLM] Connected to Gemini (gemini-3.5-flash)`);
+    console.log(`  [LLM] Connected to ${llmProvider.name}`);
 } else {
     console.log(`  [LLM] No API key found. Running in offline/deterministic mode.`);
 }
