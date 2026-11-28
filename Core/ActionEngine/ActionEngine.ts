@@ -1,7 +1,12 @@
 import { IEventBus } from "../../Shared/Interfaces/IEventBus.js";
-import { SystemEventTypes } from "../../Shared/Constants/EventTypes.js";
-import { ActionRequestedEvent, ActionCompletedEvent, SpeakResponseEvent } from "../../Shared/Models/Events/SystemEvents.js";
+import {
+    ActionRequestedEvent,
+    ActionCompletedEvent,
+    SpeakResponseEvent,
+    EventOptions
+} from "../../Shared/Models/Events/SystemEvents.js";
 import { IAction } from "../../Shared/Interfaces/IPlugin.js";
+import { createLogger, Logger } from "../Logging/Logger.js";
 
 /**
  * Action Engine.
@@ -13,27 +18,39 @@ import { IAction } from "../../Shared/Interfaces/IPlugin.js";
  * This is the ONLY module that bridges the planning layer and the execution layer.
  */
 export class ActionEngine {
+    private logger: Logger = createLogger("ActionEngine");
+
     constructor(private eventBus: IEventBus) {}
 
-    public requestAction(action: IAction, taskId: string): void {
+    public requestAction(action: IAction, taskId: string, context?: EventOptions): void {
         // Handle internal actions that don't need the Platform Adapter
         if (action.actionName === "SpeakAction") {
-            console.log(`[ActionEngine] Executing SpeakAction (TaskId: ${taskId})`);
-            this.eventBus.publish(new SpeakResponseEvent({
-                text: action.parameters["text"] as string ?? "I have nothing to say."
-            }));
+            this.logger.info(`Executing SpeakAction (TaskId: ${taskId})`, { ...context, taskId });
+            const rawText = action.parameters["text"];
+            let text: string;
+            if (typeof rawText === "function") {
+                text = String(rawText());
+            } else if (typeof rawText === "string") {
+                text = rawText.includes("{{CURRENT_TIME}}")
+                    ? rawText.replace("{{CURRENT_TIME}}", new Date().toLocaleTimeString())
+                    : rawText;
+            } else {
+                text = "I have nothing to say.";
+            }
+
+            this.eventBus.publish(new SpeakResponseEvent({ text }, context));
             // Immediately mark as complete so TaskManager can proceed
-            this.eventBus.publish(new ActionCompletedEvent({ taskId, success: true }));
+            this.eventBus.publish(new ActionCompletedEvent({ taskId, success: true }, context));
             return;
         }
 
         // All other actions go to the Platform Adapter
-        console.log(`[ActionEngine] Translating ${action.actionName} into OS Request (TaskId: ${taskId})`);
+        this.logger.info(`Translating ${action.actionName} into OS Request (TaskId: ${taskId})`, { ...context, taskId });
 
         this.eventBus.publish(new ActionRequestedEvent({
             actionName: action.actionName,
             parameters: action.parameters,
             taskId: taskId
-        }));
+        }, context));
     }
 }

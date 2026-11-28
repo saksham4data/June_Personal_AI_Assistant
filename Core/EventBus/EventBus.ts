@@ -1,6 +1,10 @@
 import { IEventBus, IEvent, EventCallback } from "../../Shared/Interfaces/IEventBus.js";
 import { ILifecycle } from "../../Shared/Interfaces/ILifecycle.js";
+import { SystemEventTypes } from "../../Shared/Constants/EventTypes.js";
+import { SystemErrorEvent } from "../../Shared/Models/Events/SystemEvents.js";
 import * as crypto from "crypto";
+
+import { createLogger, Logger } from "../Logging/Logger.js";
 
 /**
  * Middleware function signature.
@@ -25,6 +29,7 @@ export class EventBus implements IEventBus, ILifecycle {
     private eventLog: Array<{ type: string; timestamp: number }> = [];
     private maxLogSize = 1000;
     private active = true;
+    private logger: Logger = createLogger("EventBus");
 
     /**
      * Register a middleware function that runs before every publish.
@@ -71,10 +76,31 @@ export class EventBus implements IEventBus, ILifecycle {
 
         for (const [, { callback }] of sorted) {
             try {
-                callback(event);
+                const result = (callback as (e: IEvent) => unknown)(event);
+                if (result && typeof (result as Promise<unknown>).then === "function") {
+                    (result as Promise<unknown>).catch((asyncError) => {
+                        this.handleSubscriberError(event, asyncError);
+                    });
+                }
             } catch (error) {
-                console.error(`[EventBus] Error in subscriber for "${event.type}":`, error);
+                this.handleSubscriberError(event, error);
             }
+        }
+    }
+
+    private handleSubscriberError(event: IEvent, error: unknown): void {
+        const errorDetails = error instanceof Error ? error.stack ?? error.message : String(error);
+        this.logger.error(`Error in subscriber for "${event.type}": ${errorDetails}`, {
+            sessionId: event.sessionId,
+            turnId: event.turnId
+        });
+        if (event.type !== SystemEventTypes.SystemError && this.active) {
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            this.publish(new SystemErrorEvent({
+                module: "EventBus",
+                message: `Subscriber error for event ${event.type}: ${errorMessage}`,
+                error
+            }));
         }
     }
 

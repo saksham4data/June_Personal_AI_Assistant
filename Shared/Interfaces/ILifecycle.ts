@@ -3,6 +3,7 @@
  * Ensures graceful startup and shutdown across the system.
  */
 export interface ILifecycle {
-    initialize?(): Promise<void>;
-    shutdown?(): Promise<void>;
+    initialize?(): Promise<void> | void;
+    shutdown?(): Promise<void> | void;
 }
+

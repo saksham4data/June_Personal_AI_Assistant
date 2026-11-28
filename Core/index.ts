@@ -4,9 +4,9 @@ import * as readline from "readline";
 
 console.log("\n  June AI - Initializing...\n");
 
-const llmProvider = process.env.GEMINI_API_KEY ? new GeminiProvider(process.env.GEMINI_API_KEY, "gemini-3.5-flash") : undefined;
+const llmProvider = process.env.GEMINI_API_KEY ? new GeminiProvider(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL) : undefined;
 if (llmProvider) {
-    console.log(`  [LLM] Connected to Gemini (gemini-3.5-flash)`);
+    console.log(`  [LLM] Connected to ${llmProvider.name}`);
 } else {
     console.log(`  [LLM] No API key found. Running in offline/deterministic mode.`);
 }
@@ -26,18 +26,21 @@ const rl = readline.createInterface({
 console.log("  Ready. Type a command (e.g., 'openapp', 'gettime') or 'exit' to quit.\n");
 
 const promptUser = (): void => {
-    rl.question("> ", (text) => {
+    rl.question("> ", async (text) => {
         if (text.toLowerCase() === "exit") {
             console.log("\n  June AI shutting down. Goodbye.\n");
-            runtime.shutdown().finally(() => {
-                rl.close();
-            });
+            await runtime.shutdown();
+            rl.close();
             return;
         }
 
-        runtime.publishUserInput(text, "cli");
+        try {
+            await runtime.executeCommand(text, "cli");
+        } catch (error) {
+            console.error("  [CLI Error]:", error);
+        }
 
-        setTimeout(promptUser, 100);
+        promptUser();
     });
 };
 
