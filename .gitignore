@@ -69,5 +69,15 @@ testPhase*.d.ts.map
 # Python virtual environment
 .venv/
 
-#Documentations
-Documentation/architecture
+# Documentation (kept private / unversioned, entire folder)
+Documentation/
+
+# Graphify artifacts (kept private / unversioned)
+.graphify/
+graphify-out/
+
+# Tests (kept local / unversioned)
+Tests/
+
+# Project agent instructions (kept private)
+AGENTS.md
