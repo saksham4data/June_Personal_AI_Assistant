@@ -2,13 +2,9 @@
 
 An intelligent, voice-first AI assistant built in TypeScript. Platform-independent core, modular plugins, thin OS adapters.
 
-**Honest status (2026-09-24):** architecture skeleton. The CLI can greet and tell the time. It cannot launch apps or control media until Phase 1 wires a platform adapter. There is no native Android app. Voice STT/wake-word and vision analyzers are interfaces only.
+**Honest status (2026-11-28):** working event-driven CLI. It greets, tells the time, answers identity questions, and launches/closes a small allow-list of Windows apps (notepad, calc, explorer, paint, settings, terminal, browser, camera) via a wired Windows adapter. Media playback is a stub. Unknown input always gets a spoken fallback (B2 fixed). There is no native Android app. Voice STT/wake-word, vision, a decision engine, local-LLM wiring, and multi-step orchestration are not implemented yet. Cloud Gemini is the only wired LLM (optional).
 
-Authoritative production contract and phase roadmap:
-
-`Documentation/architecture/PROD.md`
-
-Agents follow `AGENTS.md`. Living bug/phase status: `Documentation/architecture/IMPLEMENTATION_AUDIT_AND_ORDER.md`.
+**Repository scope:** only source (`Core/Shared/Plugins/Platform`) and build config are version-controlled. `Documentation/`, `Tests/`, `.graphify/`, and `AGENTS.md` are kept private (gitignored) on the owner's disk by choice — keep a local backup, as these are not in git.
 
 ## Quick Start
 
@@ -19,7 +15,7 @@ npm start
 npm test
 ```
 
-Optional: set `GEMINI_API_KEY` in `.env` (never commit it). Without it, June runs deterministic-only; unknown input is currently silent (known bug B2 — Phase 1B).
+Optional: set `GEMINI_API_KEY` in `.env` (never commit it) to enable the cloud LLM fallback. Set `GEMINI_MODEL` to pick the model id (default `gemini-3.5-flash`); confirm the current id against Google's ListModels for your key, since the lineup changes. Without a key, June runs deterministic-only and still answers unknown input with a spoken fallback.
 
 ## Architecture
 
@@ -41,8 +37,8 @@ Tier 0 deterministic → Tier 1 typed decision → Tier 2 local LLM → Tier 3 c
 Core/          Pipeline, memory, speech abstractions, planner, tasks
 Shared/        Interfaces, events, models
 Plugins/       Apps, Media, Time, Vision, Core, LLM providers
-Platform/      Windows adapter (unwired); TypeScript Android host (no native project)
-Tests/         Hand-rolled scripts (migrating to node:test in Phase 0G)
+Platform/      Windows adapter (wired on win32); TypeScript Android host (no native project)
+Tests/         node:test suites (gitignored; run locally via npm test)
 Documentation/ DECISIONS.md + architecture/ (PROD.md and siblings)
 ```
 
