@@ -11,16 +11,27 @@ if (llmProvider) {
     console.log(`  [LLM] No API key found. Running in offline/deterministic mode.`);
 }
 
-const runtime = createJuneRuntime({
-    llmProvider: llmProvider,
-    onSpeakResponse: (text) => {
-        console.log(`  [June]: ${text}`);
-    },
-});
-
 const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
+});
+
+// Confirmation prompt for destructive tools (close/lock/sleep).
+const askYesNo = (question: string): Promise<boolean> =>
+    new Promise((resolve) => {
+        rl.question(question, (answer) => resolve(/^\s*(y|yes)\b/i.test(answer)));
+    });
+
+const runtime = createJuneRuntime({
+    llmProvider: llmProvider,
+    enableExecutor: true,
+    confirmationGate: {
+        confirm: (tool) =>
+            askYesNo(`  [June]: This will ${tool.description} Proceed? (yes/no) `),
+    },
+    onSpeakResponse: (text) => {
+        console.log(`  [June]: ${text}`);
+    },
 });
 
 console.log("  Ready. Type a command (e.g., 'openapp', 'gettime') or 'exit' to quit.\n");

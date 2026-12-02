@@ -27,6 +27,12 @@ import { LLMEngine } from "./Intelligence/LLMEngine.js";
 import { SpeakResponseEvent, UserInputReceivedEvent } from "../Shared/Models/Events/SystemEvents.js";
 import { createLogger, Logger, LogLevel } from "./Logging/Logger.js";
 import { LifecycleManager, LifecycleStage } from "./Lifecycle/LifecycleManager.js";
+import { ToolRegistry } from "./Executor/ToolRegistry.js";
+import { Executor, ConfirmationGate } from "./Executor/Executor.js";
+import { DecisionLogger } from "./Calibration/DecisionLogger.js";
+import { createWindowsControlTools, CommandRunner } from "../Platform/Windows/WindowsControlTools.js";
+import { WindowsIntentRouter } from "../Platform/Windows/WindowsIntentRouter.js";
+import { AppResolver } from "../Platform/Windows/AppResolver.js";
 
 export interface JuneRuntimeOptions {
     sessionId?: string;
@@ -38,6 +44,11 @@ export interface JuneRuntimeOptions {
     onSpeakResponse?: (text: string) => void;
     enableWindowsAdapter?: boolean;
     actionTimeoutMs?: number;
+    // Executor (Plan 02): opt-in front-line path for local control commands.
+    enableExecutor?: boolean;
+    confirmationGate?: ConfirmationGate;
+    commandRunner?: CommandRunner;      // injectable for tests (no real launches)
+    appStartMenuDirs?: string[];        // injectable for tests
 }
 
 export interface JuneRuntime {
@@ -60,6 +71,7 @@ export interface JuneRuntime {
     windowsAdapter?: WindowsAdapter;
     audioSessionManager?: AudioSessionManager;
     textToSpeech?: TextToSpeech;
+    executor?: Executor;
     publishUserInput(text: string, source?: string, turnId?: string): string;
     executeCommand(text: string, source?: string, turnId?: string): Promise<void>;
     shutdown(): Promise<void>;
@@ -91,6 +103,28 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
     // Wire WindowsAdapter when enabled or running on Windows desktop
     const shouldEnableWindows = options.enableWindowsAdapter ?? (process.platform === "win32");
     const windowsAdapter = shouldEnableWindows ? new WindowsAdapter(eventBus) : undefined;
+
+    // Executor (Plan 02): opt-in augment path. Handles recognized local-control
+    // commands; everything else falls through to the existing pipeline untouched.
+    let executor: Executor | undefined;
+    if (options.enableExecutor) {
+        const registry = new ToolRegistry();
+        const tools = createWindowsControlTools({
+            runner: options.commandRunner,
+            resolver: options.appStartMenuDirs ? new AppResolver(options.appStartMenuDirs) : undefined,
+            logger: createLogger("WindowsControl", { sessionId }),
+        });
+        for (const tool of tools) {
+            registry.register(tool);
+        }
+        executor = new Executor({
+            registry,
+            router: new WindowsIntentRouter(),
+            confirm: options.confirmationGate,
+            logger: new DecisionLogger({ dataDir: options.dataDir, logger: createLogger("DecisionLogger", { sessionId }) }),
+            moduleLogger: createLogger("Executor", { sessionId }),
+        });
+    }
 
     const audioSessionManager = options.ttsProvider ? new AudioSessionManager(eventBus) : undefined;
     const textToSpeech = options.ttsProvider && audioSessionManager
@@ -166,6 +200,7 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         windowsAdapter,
         audioSessionManager,
         textToSpeech,
+        executor,
         publishUserInput(text: string, source: string = "unknown", turnId?: string): string {
             const activeTurnId = turnId ?? crypto.randomUUID();
             eventBus.publish(new UserInputReceivedEvent({ text, source }, { sessionId, turnId: activeTurnId }));
@@ -174,6 +209,16 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         async executeCommand(text: string, source: string = "unknown", turnId?: string): Promise<void> {
             const activeTurnId = turnId ?? crypto.randomUUID();
             const context = { sessionId, turnId: activeTurnId };
+
+            // Augment path (Plan 02): recognized local-control commands are handled
+            // by the executor; everything else falls through to the pipeline below.
+            if (executor && executor.handlesDeterministically(text, context)) {
+                eventBus.publish(new UserInputReceivedEvent({ text, source }, context));
+                const result = await executor.execute(text, context);
+                eventBus.publish(new SpeakResponseEvent({ text: result.spokenText }, context));
+                return;
+            }
+
             return new Promise<void>(async (resolve) => {
                 let settled = false;
                 const settle = () => {

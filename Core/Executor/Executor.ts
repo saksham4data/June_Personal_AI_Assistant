@@ -87,6 +87,11 @@ export class Executor {
         this.fallbackText = opts.offlineFallbackText ?? "I can't do that yet.";
     }
 
+    /** True if the deterministic router recognizes this utterance as a local command. */
+    handlesDeterministically(utterance: string, context: ToolContext = {}): boolean {
+        return !!(this.router && this.router.route(utterance, context));
+    }
+
     async execute(utterance: string, context: ToolContext = {}): Promise<ExecutorResult> {
         const toolCalls: Array<{ name: string; success: boolean }> = [];
 
