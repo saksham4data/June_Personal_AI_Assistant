@@ -2,7 +2,7 @@
 
 An intelligent, voice-first AI assistant built in TypeScript. Platform-independent core, modular plugins, thin OS adapters.
 
-**Honest status (2026-11-28):** working event-driven CLI. It greets, tells the time, answers identity questions, and launches/closes a small allow-list of Windows apps (notepad, calc, explorer, paint, settings, terminal, browser, camera) via a wired Windows adapter. Media playback is a stub. Unknown input always gets a spoken fallback (B2 fixed). There is no native Android app. Voice STT/wake-word, vision, a decision engine, local-LLM wiring, and multi-step orchestration are not implemented yet. Cloud Gemini is the only wired LLM (optional).
+**Honest status (2026-12-02):** working event-driven CLI with a new hybrid tool-calling executor. Offline it greets, tells the time, answers identity questions, and — via the executor — launches *any installed app* (dynamic Start-Menu discovery), opens folders/URLs, controls volume, and (with a yes/no confirmation) closes apps, locks, or sleeps. Media playback is still a stub. Unknown input always gets a spoken fallback. Every turn is logged to a gitignored JSONL as future fine-tuning data. There is no native Android app. Voice STT/wake-word, vision, a decision engine, a local fine-tuned model, and the executor's Gemini multi-step planner are not wired yet. Cloud Gemini is the only wired LLM (optional, for unknown input).
 
 **Repository scope:** only source (`Core/Shared/Plugins/Platform`) and build config are version-controlled. `Documentation/`, `Tests/`, `.graphify/`, and `AGENTS.md` are kept private (gitignored) on the owner's disk by choice — keep a local backup, as these are not in git.
 
