@@ -1,5 +1,6 @@
 import { Tool, ToolContext, ToolRegistry, ToolResult, ToolSchema } from "./ToolRegistry.js";
 import { DecisionLogger, DecisionOutcome, DecisionPath } from "../Calibration/DecisionLogger.js";
+import { DecisionRouter } from "../Decision/DecisionRouter.js";
 import { createLogger, Logger } from "../Logging/Logger.js";
 
 /**
@@ -48,6 +49,8 @@ export interface ConfirmationGate {
 export interface ExecutorOptions {
     registry: ToolRegistry;
     router?: DeterministicRouter;
+    /** Tier 1 typed decision layer, consulted after a deterministic miss, before the planner. */
+    decision?: DecisionRouter;
     planner?: Planner;
     confirm?: ConfirmationGate;
     logger?: DecisionLogger;
@@ -69,6 +72,7 @@ const DEFAULT_MAX_STEPS = 5;
 export class Executor {
     private readonly registry: ToolRegistry;
     private readonly router?: DeterministicRouter;
+    private readonly decision?: DecisionRouter;
     private readonly planner?: Planner;
     private readonly confirm?: ConfirmationGate;
     private readonly decisionLog?: DecisionLogger;
@@ -79,6 +83,7 @@ export class Executor {
     constructor(opts: ExecutorOptions) {
         this.registry = opts.registry;
         this.router = opts.router;
+        this.decision = opts.decision;
         this.planner = opts.planner;
         this.confirm = opts.confirm;
         this.decisionLog = opts.logger;
@@ -102,7 +107,25 @@ export class Executor {
             return this.finish("deterministic", utterance, toolCalls, result, context);
         }
 
-        // 2. Planner path (hybrid)
+        // 2. Tier 1 decision layer (typed, local, conservative). Consulted only on a
+        //    deterministic miss. "defer" falls through to the planner unchanged.
+        if (this.decision && this.decision.isActive()) {
+            const routed = await this.decision.decide(utterance, this.registry.schemas(), context);
+            if (routed.action === "execute" && routed.tool) {
+                const result = await this.runStep(
+                    { tool: routed.tool, parameters: routed.parameters },
+                    context,
+                    toolCalls
+                );
+                return this.finish("decision", utterance, toolCalls, result, context, routed.confidence);
+            }
+            if (routed.action === "clarify") {
+                return this.clarify(utterance, context, routed.clarifyText, routed.confidence);
+            }
+            // routed.action === "defer": continue to the planner / fallback below.
+        }
+
+        // 3. Planner path (hybrid)
         if (this.planner) {
             const history: Array<{ tool: string; result: ToolResult }> = [];
             let last: ToolResult | undefined;
@@ -131,7 +154,7 @@ export class Executor {
             return this.fallback(utterance, context, "planner produced no actionable step");
         }
 
-        // 3. No deterministic match, no planner
+        // 4. No deterministic match, no decision, no planner
         return this.fallback(utterance, context);
     }
 
@@ -171,7 +194,8 @@ export class Executor {
         utterance: string,
         toolCalls: Array<{ name: string; success: boolean }>,
         last: ToolResult,
-        context: ToolContext
+        context: ToolContext,
+        confidence?: number
     ): ExecutorResult {
         const success = last.success;
         const outcome: DecisionOutcome = success ? "success" : "failure";
@@ -185,10 +209,31 @@ export class Executor {
             decision: toolCalls.map((t) => t.name).join(","),
             toolCalls: toolCalls.map((t) => ({ name: t.name })),
             outcome,
+            confidence,
             error: last.error,
         });
 
         return { path, success, spokenText, toolCalls, outcome };
+    }
+
+    /** Tier 1 asked a clarifying question: nothing ran, but it is not a failure. */
+    private clarify(
+        utterance: string,
+        context: ToolContext,
+        clarifyText: string | undefined,
+        confidence: number
+    ): ExecutorResult {
+        const spokenText = clarifyText && clarifyText.trim().length > 0 ? clarifyText : this.fallbackText;
+        this.decisionLog?.log({
+            sessionId: context.sessionId,
+            turnId: context.turnId,
+            utterance,
+            path: "decision",
+            decision: "clarify",
+            outcome: "clarify",
+            confidence,
+        });
+        return { path: "decision", success: false, spokenText, toolCalls: [], outcome: "clarify" };
     }
 
     private fallback(utterance: string, context: ToolContext, reason?: string): ExecutorResult {

@@ -17,7 +17,7 @@ import { createLogger, Logger } from "../Logging/Logger.js";
  * are expected to be user text, not secrets.
  */
 
-export type DecisionPath = "deterministic" | "llm" | "fallback";
+export type DecisionPath = "deterministic" | "decision" | "llm" | "fallback";
 export type DecisionOutcome = "success" | "failure" | "clarify" | "unknown";
 
 export interface DecisionToolCall {
@@ -34,6 +34,8 @@ export interface DecisionLogEntry {
     parameters?: Record<string, unknown>;
     toolCalls?: DecisionToolCall[];
     outcome: DecisionOutcome;
+    /** Tier 1 confidence in [0, 1] for "decision"-path turns; input to calibration (W4). */
+    confidence?: number;
     error?: string;
 }
 
@@ -50,6 +52,8 @@ export class DecisionLogger {
     private readonly filePath?: string;
     private readonly logger: Logger;
     private readonly now: () => number;
+    /** In-flight fire-and-forget appends, so shutdown can wait for them (drain). */
+    private readonly pending = new Set<Promise<unknown>>();
 
     constructor(options: DecisionLoggerOptions = {}) {
         this.logger = options.logger ?? createLogger("DecisionLogger");
@@ -91,9 +95,19 @@ export class DecisionLogger {
             return;
         }
         const filePath = this.filePath;
-        void appendFile(filePath, this.serialize(entry), "utf8").catch((err: any) => {
+        const task = appendFile(filePath, this.serialize(entry), "utf8").catch((err: any) => {
             this.logger.warn(`decision log write failed: ${err?.message ?? err}`);
         });
+        this.pending.add(task);
+        void task.finally(() => this.pending.delete(task));
+    }
+
+    /**
+     * Await all in-flight fire-and-forget appends. Used on deterministic
+     * shutdown so no decision-log line is lost on exit. Never throws.
+     */
+    async drain(): Promise<void> {
+        await Promise.allSettled([...this.pending]);
     }
 
     /**

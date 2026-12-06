@@ -29,6 +29,10 @@ import { createLogger, Logger, LogLevel } from "./Logging/Logger.js";
 import { LifecycleManager, LifecycleStage } from "./Lifecycle/LifecycleManager.js";
 import { ToolRegistry } from "./Executor/ToolRegistry.js";
 import { Executor, ConfirmationGate } from "./Executor/Executor.js";
+import { DecisionEngine } from "./Decision/DecisionEngine.js";
+import { DecisionRouter } from "./Decision/DecisionRouter.js";
+import { LocalDecisionProvider } from "../Plugins/Decision/LocalDecisionProvider.js";
+import { IDecisionProvider } from "../Shared/Interfaces/IDecisionProvider.js";
 import { DecisionLogger } from "./Calibration/DecisionLogger.js";
 import { createWindowsControlTools, CommandRunner } from "../Platform/Windows/WindowsControlTools.js";
 import { WindowsIntentRouter } from "../Platform/Windows/WindowsIntentRouter.js";
@@ -49,6 +53,11 @@ export interface JuneRuntimeOptions {
     confirmationGate?: ConfirmationGate;
     commandRunner?: CommandRunner;      // injectable for tests (no real launches)
     appStartMenuDirs?: string[];        // injectable for tests
+    // Decision layer (Plan 03): opt-in Tier 1 typed decision, consulted after a
+    // deterministic miss and before the planner. Off by default: behavior is
+    // unchanged unless enabled. Requires enableExecutor.
+    enableDecisionLayer?: boolean;
+    decisionProvider?: IDecisionProvider; // injectable; defaults to LocalDecisionProvider
 }
 
 export interface JuneRuntime {
@@ -107,6 +116,7 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
     // Executor (Plan 02): opt-in augment path. Handles recognized local-control
     // commands; everything else falls through to the existing pipeline untouched.
     let executor: Executor | undefined;
+    let decisionLogger: DecisionLogger | undefined;
     if (options.enableExecutor) {
         const registry = new ToolRegistry();
         const tools = createWindowsControlTools({
@@ -117,11 +127,25 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         for (const tool of tools) {
             registry.register(tool);
         }
+        let decisionRouter: DecisionRouter | undefined;
+        if (options.enableDecisionLayer) {
+            const provider = options.decisionProvider ?? new LocalDecisionProvider();
+            const engine = new DecisionEngine({
+                provider,
+                logger: createLogger("DecisionEngine", { sessionId }),
+            });
+            decisionRouter = new DecisionRouter({ engine });
+        }
+        decisionLogger = new DecisionLogger({
+            dataDir: options.dataDir,
+            logger: createLogger("DecisionLogger", { sessionId }),
+        });
         executor = new Executor({
             registry,
             router: new WindowsIntentRouter(),
+            decision: decisionRouter,
             confirm: options.confirmationGate,
-            logger: new DecisionLogger({ dataDir: options.dataDir, logger: createLogger("DecisionLogger", { sessionId }) }),
+            logger: decisionLogger,
             moduleLogger: createLogger("Executor", { sessionId }),
         });
     }
@@ -159,6 +183,16 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
     });
 
     const lifecycleManager = new LifecycleManager(createLogger("LifecycleManager", { sessionId }));
+
+    // Flush any in-flight decision-log appends on shutdown so no line is lost.
+    if (decisionLogger) {
+        const dl = decisionLogger;
+        lifecycleManager.register("DecisionLogger", {
+            shutdown: async () => {
+                await dl.drain();
+            },
+        });
+    }
     lifecycleManager.register("EventBus", eventBus, LifecycleStage.INFRASTRUCTURE);
     lifecycleManager.register("PersistentMemory", persistentMemory, LifecycleStage.STORAGE);
     lifecycleManager.register("TaskManager", taskManager, LifecycleStage.WORKFLOW);
