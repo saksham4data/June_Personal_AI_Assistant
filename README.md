@@ -17,6 +17,20 @@ npm test
 
 Optional: set `GEMINI_API_KEY` in `.env` (never commit it) to enable the cloud LLM fallback. Set `GEMINI_MODEL` to pick the model id (default `gemini-3.5-flash`); confirm the current id against Google's ListModels for your key, since the lineup changes. Without a key, June runs deterministic-only and still answers unknown input with a spoken fallback.
 
+### Optional: local model (Tier 2, offline understanding)
+
+June can route a deterministic miss (e.g. "start chrome", "can you launch brave") to a local LLM that maps the request to a real tool — fully offline, no cloud. The model and its server are **external** to this repo and are never committed (ADR 15).
+
+1. Install `llama.cpp` (`llama-server`), e.g. `winget install ggml.llamacpp`.
+2. Download a small GGUF (e.g. Qwen2.5-1.5B-Instruct Q4_K_M) somewhere outside the repo.
+3. Start the server:
+   ```
+   llama-server -m "/path/to/qwen2.5-1.5b-instruct-q4_k_m.gguf" -c 4096 -t 4 --host 127.0.0.1 --port 8080
+   ```
+4. Set `LOCAL_LLM_URL=http://127.0.0.1:8080` in `.env` (see `.env.example`).
+
+With no server running, June degrades cleanly to the deterministic path plus a spoken fallback. Inference is CPU-only on the daily-driver hardware, so expect multi-second latency for the local model.
+
 ## Architecture
 
 ```text
