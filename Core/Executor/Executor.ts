@@ -97,6 +97,11 @@ export class Executor {
         return !!(this.router && this.router.route(utterance, context));
     }
 
+    /** True if an LLM planner is attached (so misses can be interpreted, not just matched). */
+    hasPlanner(): boolean {
+        return !!this.planner;
+    }
+
     async execute(utterance: string, context: ToolContext = {}): Promise<ExecutorResult> {
         const toolCalls: Array<{ name: string; success: boolean }> = [];
 

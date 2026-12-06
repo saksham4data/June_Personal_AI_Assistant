@@ -12,6 +12,18 @@ import { DeterministicRouter, PlannedStep } from "../../Core/Executor/Executor.j
 const DEICTIC = new Set(["it", "that", "this", "them", "those", "these"]);
 const KNOWN_FOLDERS = new Set(["downloads", "documents", "desktop", "pictures", "music", "videos"]);
 
+/**
+ * Cheap pre-filter: does this utterance look like a local-control command?
+ * Used to decide whether to spend an LLM planner call on a deterministic miss,
+ * so non-control input ("what time is it", "hello") is never sent to the model.
+ */
+const CONTROL_HINT =
+    /\b(open|launch|run|start|boot|fire\s*up|bring\s*up|close|quit|kill|lock|sleep|suspend|shut\s*down|mute|unmute|volume|louder|quieter|turn\s+(?:it\s+)?(?:up|down)|play|pause|resume|stop)\b/i;
+
+export function looksLikeControlCommand(utterance: string): boolean {
+    return CONTROL_HINT.test(utterance);
+}
+
 function isCompound(s: string): boolean {
     return /\b(and|then|also)\b/i.test(s) || /[,;]/.test(s);
 }

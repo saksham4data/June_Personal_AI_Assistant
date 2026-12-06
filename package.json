@@ -7,7 +7,7 @@
   "scripts": {
     "build": "tsc",
     "start": "npm run build && node --env-file=.env dist/Core/index.js",
-    "test": "npm run build && node --test dist/Tests/integration.test.js dist/Tests/androidHost.test.js dist/Tests/androidTextCommandController.test.js dist/Tests/androidTTSProvider.test.js dist/Tests/llmDecision.test.js dist/Tests/manualTestFixes.test.js dist/Tests/comprehensiveStressAndRegression.test.js dist/Tests/geminiProvider.test.js dist/Tests/decisionLogger.test.js dist/Tests/executor.test.js dist/Tests/windowsControlTools.test.js dist/Tests/windowsIntentRouter.test.js dist/Tests/executorIntegration.test.js dist/Tests/decisionEngine.test.js dist/Tests/decisionProviders.test.js dist/Tests/decisionIntegration.test.js dist/Tests/localLlmProvider.test.js",
+    "test": "npm run build && node --test dist/Tests/integration.test.js dist/Tests/androidHost.test.js dist/Tests/androidTextCommandController.test.js dist/Tests/androidTTSProvider.test.js dist/Tests/llmDecision.test.js dist/Tests/manualTestFixes.test.js dist/Tests/comprehensiveStressAndRegression.test.js dist/Tests/geminiProvider.test.js dist/Tests/decisionLogger.test.js dist/Tests/executor.test.js dist/Tests/windowsControlTools.test.js dist/Tests/windowsIntentRouter.test.js dist/Tests/executorIntegration.test.js dist/Tests/decisionEngine.test.js dist/Tests/decisionProviders.test.js dist/Tests/decisionIntegration.test.js dist/Tests/localLlmProvider.test.js dist/Tests/llmToolPlanner.test.js dist/Tests/localPlannerIntegration.test.js",
     "clean": "rimraf dist"
   },
   "keywords": ["ai", "assistant", "voice", "companion"],

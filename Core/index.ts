@@ -25,6 +25,10 @@ const askYesNo = (question: string): Promise<boolean> =>
 const runtime = createJuneRuntime({
     llmProvider: llmProvider,
     enableExecutor: true,
+    // Local understanding: a deterministic miss that looks like a control command
+    // is sent to the local llama-server (if LOCAL_LLM_URL is up). Degrades to the
+    // deterministic path when no server is running.
+    enableLocalPlanner: true,
     confirmationGate: {
         confirm: (tool) =>
             askYesNo(`  [June]: This will ${tool.description} Proceed? (yes/no) `),

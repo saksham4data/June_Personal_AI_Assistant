@@ -28,14 +28,16 @@ import { SpeakResponseEvent, UserInputReceivedEvent } from "../Shared/Models/Eve
 import { createLogger, Logger, LogLevel } from "./Logging/Logger.js";
 import { LifecycleManager, LifecycleStage } from "./Lifecycle/LifecycleManager.js";
 import { ToolRegistry } from "./Executor/ToolRegistry.js";
-import { Executor, ConfirmationGate } from "./Executor/Executor.js";
+import { Executor, ConfirmationGate, Planner as ExecutorPlanner } from "./Executor/Executor.js";
+import { LlmToolPlanner } from "../Plugins/LLM/LlmToolPlanner.js";
+import { LocalLLMProvider } from "../Plugins/LLM/LocalLLMProvider.js";
 import { DecisionEngine } from "./Decision/DecisionEngine.js";
 import { DecisionRouter } from "./Decision/DecisionRouter.js";
 import { LocalDecisionProvider } from "../Plugins/Decision/LocalDecisionProvider.js";
 import { IDecisionProvider } from "../Shared/Interfaces/IDecisionProvider.js";
 import { DecisionLogger } from "./Calibration/DecisionLogger.js";
 import { createWindowsControlTools, CommandRunner } from "../Platform/Windows/WindowsControlTools.js";
-import { WindowsIntentRouter } from "../Platform/Windows/WindowsIntentRouter.js";
+import { WindowsIntentRouter, looksLikeControlCommand } from "../Platform/Windows/WindowsIntentRouter.js";
 import { AppResolver } from "../Platform/Windows/AppResolver.js";
 
 export interface JuneRuntimeOptions {
@@ -58,6 +60,11 @@ export interface JuneRuntimeOptions {
     // unchanged unless enabled. Requires enableExecutor.
     enableDecisionLayer?: boolean;
     decisionProvider?: IDecisionProvider; // injectable; defaults to LocalDecisionProvider
+    // Local LLM planner (Plan 04): understand deterministic misses and map them to
+    // a real tool. Requires enableExecutor. Off unless enabled or a provider is given.
+    enableLocalPlanner?: boolean;
+    localLlmUrl?: string;                 // llama-server URL; defaults to LOCAL_LLM_URL/127.0.0.1:8080
+    plannerProvider?: ILLMProvider;       // injectable (tests); defaults to LocalLLMProvider
 }
 
 export interface JuneRuntime {
@@ -140,10 +147,24 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
             dataDir: options.dataDir,
             logger: createLogger("DecisionLogger", { sessionId }),
         });
+        let planner: ExecutorPlanner | undefined;
+        if (options.plannerProvider) {
+            planner = new LlmToolPlanner(options.plannerProvider, {
+                logger: createLogger("LlmToolPlanner", { sessionId }),
+            });
+        } else if (options.enableLocalPlanner) {
+            const localProvider = new LocalLLMProvider({ url: options.localLlmUrl });
+            void localProvider.checkHealth(); // fire-and-forget initial probe
+            planner = new LlmToolPlanner(localProvider, {
+                logger: createLogger("LlmToolPlanner", { sessionId }),
+                ensureReady: () => localProvider.checkHealth(),
+            });
+        }
         executor = new Executor({
             registry,
             router: new WindowsIntentRouter(),
             decision: decisionRouter,
+            planner,
             confirm: options.confirmationGate,
             logger: decisionLogger,
             moduleLogger: createLogger("Executor", { sessionId }),
@@ -251,6 +272,21 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
                 const result = await executor.execute(text, context);
                 eventBus.publish(new SpeakResponseEvent({ text: result.spokenText }, context));
                 return;
+            }
+
+            // Understanding path (Plan 04): a deterministic MISS that still looks like
+            // a control command is sent to the executor's LLM planner, which maps it
+            // to a real tool. If the executor handles it, we are done; if it declines
+            // (no tool fit), fall through to the existing pipeline below (so time,
+            // greetings, identity, and general chat keep their legacy handling).
+            if (executor && executor.hasPlanner() && looksLikeControlCommand(text)) {
+                const result = await executor.execute(text, context);
+                if (result.path !== "fallback") {
+                    eventBus.publish(new UserInputReceivedEvent({ text, source }, context));
+                    eventBus.publish(new SpeakResponseEvent({ text: result.spokenText }, context));
+                    return;
+                }
+                // executor declined: continue to the legacy pipeline below.
             }
 
             return new Promise<void>(async (resolve) => {
