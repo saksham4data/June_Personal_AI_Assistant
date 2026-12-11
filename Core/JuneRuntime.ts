@@ -24,6 +24,7 @@ import { IPlugin } from "../Shared/Interfaces/IPlugin.js";
 import { ITTSProvider } from "../Shared/Interfaces/ISpeechProviders.js";
 import { ILLMProvider } from "../Shared/Interfaces/ILLMProvider.js";
 import { LLMEngine } from "./Intelligence/LLMEngine.js";
+import { ProviderRouter } from "./Intelligence/ProviderRouter.js";
 import { SpeakResponseEvent, UserInputReceivedEvent } from "../Shared/Models/Events/SystemEvents.js";
 import { createLogger, Logger, LogLevel } from "./Logging/Logger.js";
 import { LifecycleManager, LifecycleStage } from "./Lifecycle/LifecycleManager.js";
@@ -47,6 +48,11 @@ export interface JuneRuntimeOptions {
     plugins?: IPlugin[];
     ttsProvider?: ITTSProvider;
     llmProvider?: ILLMProvider;
+    // Provider routing (Plan 06 / audit 6A): an ordered list (index 0 preferred,
+    // policy local -> cloud) wrapped in a ProviderRouter that owns health,
+    // failure classification, cooldown and failover. When supplied it takes
+    // precedence over the single llmProvider. Behavior is unchanged when omitted.
+    llmProviders?: ILLMProvider[];
     onSpeakResponse?: (text: string) => void;
     enableWindowsAdapter?: boolean;
     actionTimeoutMs?: number;
@@ -103,7 +109,18 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
 
     const commandParser = new CommandParser();
     const intentEngine = new IntentEngine(eventBus);
-    const llmEngine = new LLMEngine(eventBus, intentEngine, options.llmProvider);
+    // Select the conversational provider. A multi-provider list is wrapped in a
+    // ProviderRouter (6A) so LLMEngine still talks to one ILLMProvider but gets
+    // health-aware failover; a single provider is passed straight through.
+    const configuredProviders = (options.llmProviders ?? []).filter(Boolean);
+    const llmProvider: ILLMProvider | undefined =
+        configuredProviders.length > 0
+            ? new ProviderRouter({
+                  providers: configuredProviders,
+                  logger: createLogger("ProviderRouter", { sessionId }),
+              })
+            : options.llmProvider;
+    const llmEngine = new LLMEngine(eventBus, intentEngine, llmProvider);
     const contextEngine = new ContextEngine(eventBus);
     const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine, llmEngine, contextEngine);
     const actionEngine = new ActionEngine(eventBus);
