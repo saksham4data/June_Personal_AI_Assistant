@@ -15,7 +15,9 @@ npm start
 npm test
 ```
 
-Optional: set `GEMINI_API_KEY` in `.env` (never commit it) to enable the cloud LLM fallback. Set `GEMINI_MODEL` to pick the model id (default `gemini-3.5-flash`); confirm the current id against Google's ListModels for your key, since the lineup changes. Without a key, June runs deterministic-only and still answers unknown input with a spoken fallback.
+Optional: set `GEMINI_API_KEY` in `.env` (never commit it) to enable the cloud LLM. Set `GEMINI_MODEL` to pick the model id (default `gemini-3.5-flash-lite`, a fast low-latency model verified against ListModels on 2026-12-11; use `gemini-flash-lite-latest` to always track the newest lite flash). Without a key, June runs deterministic-only and still answers unknown input with a spoken fallback.
+
+**At startup June asks whether to use the local Qwen model.** June does *not* launch `llama-server` — start it yourself first (see below), then answer `y`. When enabled and healthy, the local model is wired as a **fallback brain for conversation** (so a cloud timeout answers from the local model instead of giving up) and as the command planner. Answer `n` (or if the server is unreachable) and June uses the cloud only. The auto-launch question is deliberately left to the user for now; the production behavior will be decided later.
 
 ### Optional: local model (Tier 2, offline understanding)
 

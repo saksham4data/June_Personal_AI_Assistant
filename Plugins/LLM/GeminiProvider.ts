@@ -7,12 +7,15 @@ export interface GeminiRequest {
 }
 
 /**
- * Default model id. As of late 2026 Google's lineup is Gemini 3.x; the exact
- * current id should be confirmed against the ListModels endpoint with a real
- * key. Override without a code change via the GEMINI_MODEL environment variable.
+ * Default model id. Verified present via ListModels (2026-12-11). A "-lite" flash
+ * model is chosen deliberately: June uses the cloud mainly for fast intent-routing
+ * and short replies, where the lite model's low latency matters more than deep
+ * reasoning (the earlier gemini-3.5-flash default was valid but slow, causing
+ * ~15s timeouts). Override without a code change via the GEMINI_MODEL env var
+ * (e.g. gemini-flash-lite-latest to always track the newest lite flash).
  */
-export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
-export const DEFAULT_GEMINI_TIMEOUT_MS = 15000;
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+export const DEFAULT_GEMINI_TIMEOUT_MS = 20000;
 
 export class GeminiProvider implements ILLMProvider {
     private apiKey: string;
