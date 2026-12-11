@@ -1,22 +1,34 @@
 import { IMemoryStore } from "../../Shared/Interfaces/IMemoryStore.js";
 import { IEventBus } from "../../Shared/Interfaces/IEventBus.js";
 import { ILifecycle } from "../../Shared/Interfaces/ILifecycle.js";
-import { MemoryStoredEvent } from "../../Shared/Models/Events/SystemEvents.js";
+import { MemoryStoredEvent, SystemErrorEvent } from "../../Shared/Models/Events/SystemEvents.js";
 import { createLogger, Logger } from "../Logging/Logger.js";
 import * as fs from "fs";
 import * as path from "path";
 
+/** On-disk schema version. Bump when the stored shape changes; migrate() upgrades older files. */
+const STORE_VERSION = 1;
+
+interface StoreEnvelope {
+    version: number;
+    data: Record<string, unknown>;
+}
+
 /**
- * Persistent Memory Store.
+ * Persistent Memory Store (crash-safe, audit 7A / B10).
  *
- * Writes key-value pairs to disk as JSON. Uses debounced async writes
- * to avoid blocking the event loop on every set() call.
- *
- * Implements ILifecycle for graceful shutdown (flushes pending writes).
+ * Writes are atomic: a temp file is written fully then renamed over the live
+ * file, so a crash mid-write can never leave a half-written store. The previous
+ * good file is kept as `store.json.bak`; if the live file is ever unreadable,
+ * load falls back to the backup (and only then to empty), and a failed parse
+ * never overwrites the backup. The file carries a `version` so the shape can be
+ * migrated forward.
  */
 export class PersistentMemory implements IMemoryStore, ILifecycle {
     private store: Map<string, any> = new Map();
     private storeFilePath: string;
+    private tmpFilePath: string;
+    private bakFilePath: string;
     private saveTimer: ReturnType<typeof setTimeout> | null = null;
     private readonly DEBOUNCE_MS = 500;
     private logger: Logger;
@@ -24,34 +36,65 @@ export class PersistentMemory implements IMemoryStore, ILifecycle {
     constructor(private eventBus: IEventBus, dataDir: string = "Data", logger?: Logger) {
         this.logger = logger ?? createLogger("PersistentMemory");
         this.storeFilePath = path.join(process.cwd(), dataDir, "store.json");
+        this.tmpFilePath = this.storeFilePath + ".tmp";
+        this.bakFilePath = this.storeFilePath + ".bak";
         this.loadFromDisk();
+    }
+
+    /** Parse a file into a data map, applying migration. Returns null if missing or unreadable. */
+    private tryLoad(file: string): Map<string, any> | null {
+        if (!fs.existsSync(file)) return null;
+        try {
+            const parsed = JSON.parse(fs.readFileSync(file, "utf-8"));
+            return new Map(Object.entries(this.migrate(parsed)));
+        } catch {
+            return null;
+        }
+    }
+
+    /** Upgrade any supported on-disk shape to the current data map. */
+    private migrate(parsed: any): Record<string, unknown> {
+        // Current envelope: { version, data }.
+        if (parsed && typeof parsed === "object" && typeof parsed.version === "number" && parsed.data) {
+            // Future version upgrades slot in here; v1 is the only shape today.
+            return parsed.data as Record<string, unknown>;
+        }
+        // Legacy (pre-7A): the file was a bare key/value object.
+        return (parsed ?? {}) as Record<string, unknown>;
     }
 
     private loadFromDisk(): void {
         const dir = path.dirname(this.storeFilePath);
-        if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+
+        const live = this.tryLoad(this.storeFilePath);
+        if (live) {
+            this.store = live;
+            return;
         }
 
+        // Live file missing or corrupt. Recover from the last-good backup if we can;
+        // never flush here, so a bad parse cannot overwrite that backup.
+        const backup = this.tryLoad(this.bakFilePath);
+        if (backup) {
+            this.store = backup;
+            this.emitError("live store unreadable; recovered from backup");
+            return;
+        }
+
+        this.store = new Map();
         if (fs.existsSync(this.storeFilePath)) {
-            try {
-                const data = fs.readFileSync(this.storeFilePath, 'utf-8');
-                const parsed = JSON.parse(data) as Record<string, unknown>;
-                this.store = new Map(Object.entries(parsed));
-            } catch (error) {
-                this.logger.error("Error reading store:", error);
-            }
+            this.emitError("live store and backup both unreadable; starting empty");
         }
     }
 
-    /**
-     * Debounced save — schedules a disk write after DEBOUNCE_MS.
-     * Multiple rapid set() calls will only trigger one write.
-     */
+    private emitError(message: string): void {
+        this.logger.error(message);
+        this.eventBus.publish(new SystemErrorEvent({ module: "PersistentMemory", message }));
+    }
+
     private scheduleSave(): void {
-        if (this.saveTimer) {
-            clearTimeout(this.saveTimer);
-        }
+        if (this.saveTimer) clearTimeout(this.saveTimer);
         this.saveTimer = setTimeout(() => {
             this.flushToDisk();
             this.saveTimer = null;
@@ -60,10 +103,17 @@ export class PersistentMemory implements IMemoryStore, ILifecycle {
 
     private flushToDisk(): void {
         try {
-            const obj = Object.fromEntries(this.store);
-            fs.writeFileSync(this.storeFilePath, JSON.stringify(obj, null, 2));
+            // Preserve the current good file as the backup before overwriting it.
+            // If the current file is itself corrupt, leave the older good backup intact.
+            if (fs.existsSync(this.storeFilePath) && this.tryLoad(this.storeFilePath)) {
+                fs.copyFileSync(this.storeFilePath, this.bakFilePath);
+            }
+            const envelope: StoreEnvelope = { version: STORE_VERSION, data: Object.fromEntries(this.store) };
+            fs.writeFileSync(this.tmpFilePath, JSON.stringify(envelope, null, 2));
+            fs.renameSync(this.tmpFilePath, this.storeFilePath); // atomic replace
         } catch (error) {
-            this.logger.error("Error writing store:", error);
+            this.emitError("error writing store");
+            this.logger.error("store write detail:", error);
         }
     }
 
@@ -87,9 +137,6 @@ export class PersistentMemory implements IMemoryStore, ILifecycle {
         this.scheduleSave();
     }
 
-    /**
-     * Flush any pending writes and clean up timers.
-     */
     public async shutdown(): Promise<void> {
         if (this.saveTimer) {
             clearTimeout(this.saveTimer);

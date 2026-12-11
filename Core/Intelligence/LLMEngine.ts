@@ -71,7 +71,10 @@ export class LLMEngine {
      * Internally uses a flat Gemini wire schema with an explicit intentName enum
      * and a "none" sentinel. That wire format is entirely encapsulated here.
      */
-    public async handleUnknownInput(text: string): Promise<LLMDecision | null> {
+    public async handleUnknownInput(
+        text: string,
+        context?: Record<string, any>
+    ): Promise<LLMDecision | null> {
         if (!this.isAvailable()) {
             return null;
         }
@@ -143,7 +146,8 @@ export class LLMEngine {
             `User: "what time is it" -> {"intentName":"GetTimeIntent","responseText":"","intentParameters":{}}\n` +
             `User: "waqt kya hua hai" -> {"intentName":"GetTimeIntent","responseText":"","intentParameters":{}}\n` +
             `User: "who are you?" -> {"intentName":"${CONVERSATION_SENTINEL}","responseText":"I am June, your personal AI assistant.","intentParameters":{}}\n` +
-            `User: "weather in Bareilly" -> {"intentName":"${CONVERSATION_SENTINEL}","responseText":"I dont have live weather data yet, but you can check a weather app.","intentParameters":{}}`;
+            `User: "weather in Bareilly" -> {"intentName":"${CONVERSATION_SENTINEL}","responseText":"I dont have live weather data yet, but you can check a weather app.","intentParameters":{}}` +
+            this.buildContextLine(context);
 
         // ── 3. Maintain rolling conversation history ──────────────────────
         this.history.push({ role: "user", content: text });
@@ -182,6 +186,22 @@ export class LLMEngine {
             this.history.pop(); // Roll back the user message
             return null;
         }
+    }
+
+    /**
+     * Build a short, selective context line for the prompt (audit 7C). Only the
+     * few facts a reply may need — last app, last intent, time — never a dump of
+     * memory. Empty string when there is nothing useful to add.
+     */
+    private buildContextLine(context?: Record<string, any>): string {
+        if (!context) return "";
+        const bits: string[] = [];
+        if (context.lastActiveApp) bits.push(`last app opened: ${context.lastActiveApp}`);
+        if (context.activeIntent) bits.push(`previous intent: ${context.activeIntent}`);
+        if (context.lastInteractionTime) bits.push(`now: ${new Date().toISOString()}`);
+        if (bits.length === 0) return "";
+        return `\n\nCURRENT CONTEXT: ${bits.join("; ")}. ` +
+            `Use it to resolve references like "it" or "that".`;
     }
 
     /**

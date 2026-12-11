@@ -6,6 +6,7 @@ import { ErrorHandler } from "./ErrorHandler/ErrorHandler.js";
 import { EventBus } from "./EventBus/EventBus.js";
 import { IntentEngine } from "./Intent/IntentEngine.js";
 import { PersistentMemory } from "./Memory/PersistentMemory.js";
+import { SessionMemory } from "./Memory/SessionMemory.js";
 import { Planner } from "./Planner/Planner.js";
 import { PluginManager } from "./PluginManager/PluginManager.js";
 import { PreferenceSystem } from "./Preferences/PreferenceSystem.js";
@@ -87,6 +88,7 @@ export interface JuneRuntime {
     taskManager: TaskManager;
     errorHandler: ErrorHandler;
     persistentMemory: PersistentMemory;
+    sessionMemory: SessionMemory;
     preferenceSystem: PreferenceSystem;
     pluginManager: PluginManager;
     planner: Planner;
@@ -122,12 +124,13 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
             : options.llmProvider;
     const llmEngine = new LLMEngine(eventBus, intentEngine, llmProvider);
     const contextEngine = new ContextEngine(eventBus);
-    const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine, llmEngine, contextEngine);
+    const persistentMemory = new PersistentMemory(eventBus, options.dataDir, createLogger("PersistentMemory", { sessionId }));
+    const sessionMemory = new SessionMemory(eventBus);
+    const preferenceSystem = new PreferenceSystem(persistentMemory, eventBus);
+    const conversationManager = new ConversationManager(eventBus, commandParser, intentEngine, llmEngine, contextEngine, preferenceSystem);
     const actionEngine = new ActionEngine(eventBus);
     const taskManager = new TaskManager(eventBus, actionEngine, options.actionTimeoutMs ?? 5000);
     const errorHandler = new ErrorHandler(eventBus, createLogger("ErrorHandler", { sessionId }));
-    const persistentMemory = new PersistentMemory(eventBus, options.dataDir, createLogger("PersistentMemory", { sessionId }));
-    const preferenceSystem = new PreferenceSystem(persistentMemory, eventBus);
     const pluginManager = new PluginManager(intentEngine, createLogger("PluginManager", { sessionId }));
     const planner = new Planner(eventBus, pluginManager, (plan) => {
         taskManager.executePlan(plan);
@@ -233,6 +236,7 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
     }
     lifecycleManager.register("EventBus", eventBus, LifecycleStage.INFRASTRUCTURE);
     lifecycleManager.register("PersistentMemory", persistentMemory, LifecycleStage.STORAGE);
+    lifecycleManager.register("SessionMemory", sessionMemory, LifecycleStage.STORAGE);
     lifecycleManager.register("TaskManager", taskManager, LifecycleStage.WORKFLOW);
     if (windowsAdapter) {
         lifecycleManager.register("WindowsAdapter", windowsAdapter, LifecycleStage.PLATFORM);
@@ -266,6 +270,7 @@ export function createJuneRuntime(options: JuneRuntimeOptions = {}): JuneRuntime
         taskManager,
         errorHandler,
         persistentMemory,
+        sessionMemory,
         preferenceSystem,
         pluginManager,
         planner,

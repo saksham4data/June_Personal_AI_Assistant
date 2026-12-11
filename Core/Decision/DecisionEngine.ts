@@ -19,6 +19,11 @@ import { createLogger, Logger } from "../Logging/Logger.js";
 export interface DecisionContext {
     sessionId?: string;
     turnId?: string;
+    // Selective context snapshot (audit 7C): the few facts a decision may need,
+    // never a dump of PersistentMemory. Populated from ContextEngine.getFullContext().
+    lastActiveApp?: string | null;
+    activeIntent?: string | null;
+    lastInteractionTime?: number;
 }
 
 export interface DecisionEngineOptions {

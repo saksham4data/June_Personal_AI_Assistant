@@ -11,6 +11,7 @@ import { CommandParser } from "./CommandParser.js";
 import { IntentEngine } from "../Intent/IntentEngine.js";
 import { LLMEngine } from "../Intelligence/LLMEngine.js";
 import { ContextEngine } from "../Context/ContextEngine.js";
+import { PreferenceSystem } from "../Preferences/PreferenceSystem.js";
 import { EntityNormalizer } from "../Intelligence/EntityNormalizer.js";
 import { createLogger, Logger } from "../Logging/Logger.js";
 
@@ -25,9 +26,26 @@ export class ConversationManager {
         private commandParser: CommandParser,
         private intentEngine: IntentEngine,
         private llmEngine: LLMEngine,
-        private contextEngine?: ContextEngine
+        private contextEngine?: ContextEngine,
+        private preferenceSystem?: PreferenceSystem
     ) {
         this.initializeSubscriptions();
+    }
+
+    /**
+     * Write policy (audit 7D): June persists a durable fact ONLY on an explicit
+     * remember / preference statement. Ordinary chit-chat, questions and commands
+     * never write to PersistentMemory. Returns the fact to store, or null.
+     * Allowed triggers: "remember [that] X", "note [that] X", "keep in mind X",
+     * "I prefer/like X", "call me X", "my name is X".
+     */
+    private detectMemoryWrite(text: string): { key: string; value: string } | null {
+        const t = text.trim();
+        let m = t.match(/^(?:please\s+)?(?:remember|note|keep in mind)(?:\s+that)?\s+(.+?)[.!]?$/i);
+        if (m && m[1]) { const fact = m[1].trim(); return { key: `note:${fact.toLowerCase()}`, value: fact }; }
+        m = t.match(/^(?:i\s+(?:prefer|like)|call\s+me|my\s+name\s+is)\s+(.+?)[.!]?$/i);
+        if (m) return { key: `note:${t.toLowerCase()}`, value: t };
+        return null;
     }
 
     private initializeSubscriptions(): void {
@@ -97,6 +115,17 @@ export class ConversationManager {
             return;
         }
 
+        // 2b. Write policy (7D): only an explicit remember/preference statement persists.
+        if (this.preferenceSystem) {
+            const write = this.detectMemoryWrite(parsedCommand.normalizedText);
+            if (write) {
+                this.preferenceSystem.setPreference(write.key, write.value);
+                this.logger.info(`Persisted explicit memory/preference: ${write.key}`, context);
+                this.eventBus.publish(new SpeakResponseEvent({ text: "Okay, I'll remember that." }, context));
+                return;
+            }
+        }
+
         // 3. Single Intent Evaluation via IntentEngine
         const intent = this.intentEngine.determineIntent(parsedCommand);
         this.logger.info(`Intent determined: ${intent.name}`, context);
@@ -152,7 +181,9 @@ export class ConversationManager {
             }
 
             this.logger.info(`Falling back to LLM for unknown intent.`, context);
-            const decision = await this.llmEngine.handleUnknownInput(text);
+            // 7C: inject the selective context snapshot (last app/intent/time) so the
+            // LLM can resolve references like "it"/"that". Never dumps PersistentMemory.
+            const decision = await this.llmEngine.handleUnknownInput(text, this.contextEngine?.getFullContext());
             if (decision) {
                 if (decision.type === "intent" && decision.intentName) {
                     this.logger.info(`LLM mapped to structured intent: ${decision.intentName}`, context);

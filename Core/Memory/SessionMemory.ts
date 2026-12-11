@@ -1,8 +1,13 @@
 import { IMemoryStore } from "../../Shared/Interfaces/IMemoryStore.js";
 import { IEventBus } from "../../Shared/Interfaces/IEventBus.js";
+import { ILifecycle } from "../../Shared/Interfaces/ILifecycle.js";
 import { MemoryStoredEvent } from "../../Shared/Models/Events/SystemEvents.js";
 
-export class SessionMemory implements IMemoryStore {
+/**
+ * SessionMemory (audit 7B): in-memory scratch for the current session only.
+ * Never touches disk; cleared on session end so nothing leaks into the next one.
+ */
+export class SessionMemory implements IMemoryStore, ILifecycle {
     private store: Map<string, any> = new Map();
 
     constructor(private eventBus: IEventBus) {}
@@ -22,5 +27,10 @@ export class SessionMemory implements IMemoryStore {
 
     public clear(): void {
         this.store.clear();
+    }
+
+    /** Session scratch is discarded on shutdown; it is never persisted. */
+    public async shutdown(): Promise<void> {
+        this.clear();
     }
 }
